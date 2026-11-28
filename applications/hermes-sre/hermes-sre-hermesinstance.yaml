@@ -1,5 +1,5 @@
 ---
-# Production Hermes on the kubernetes terminal backend (fork build 1e9de575c3,
+# Production Hermes on the kubernetes terminal backend (fork build ca59ba7ede,
 # david-igou/hermes-agent feat/kubernetes-terminal-backend). Replaced the
 # hermes VM (applications/hermes-agent, retired 2026-08-24) at the
 # 2026-08-14 cutover.
@@ -25,11 +25,11 @@ metadata:
     argocd.argoproj.io/sync-wave: '10'
 spec:
   image:
-    # Built by igou-containers from fork commit 1e9de575c3.
+    # Built by igou-containers from fork commit ca59ba7ede.
     # Keep the agent and all image-based helpers on the same factory digest.
     repository: ghcr.io/igou-io/hermes-agent-k8s
-    tag: a4dfb78b8aa8333852a722762b377fe064f115c2
-    digest: sha256:19139e0d3cbb0e92d3ea2ae1a53c1cd2239483d2e335784ddc8e9e34e93ab3c5
+    tag: 651d893ab963ac231857a7908e734159c2d2576f
+    digest: sha256:9ceb210b3758ed2cfd5b9e7a0555ade165f14cd85e904fa55e22599403f7e6d2
     pullPolicy: IfNotPresent
   probes:
     # Allow UID remapping and data initialization before liveness starts.
@@ -191,7 +191,7 @@ spec:
   # hermes-dashboard.service used; scrypt BasicAuth comes from hermes-env.
   sidecars:
     - name: dashboard
-      image: ghcr.io/igou-io/hermes-agent-k8s@sha256:fc45b1f17042780530c41ac5e985c119cda4391f1aa4d67026c118522c7e59f5
+      image: ghcr.io/igou-io/hermes-agent-k8s@sha256:9ceb210b3758ed2cfd5b9e7a0555ade165f14cd85e904fa55e22599403f7e6d2
       imagePullPolicy: IfNotPresent
       args:
         - dashboard
