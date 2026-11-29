@@ -17,13 +17,16 @@ spec:
     # worker is destroyed/rebuilt by the lifecycle workflow, so hostname pins
     # to it strand the components Pending. Requests from the 7-day p50/p95
     # measurement (#381); p95 memory was 2657Mi against the old 3Gi limit,
-    # hence the raised request + limit.
+    # hence the raised request + limit. At 4Gi the working set (p50 ~3.1Gi)
+    # pinned at the limit ~20 times in Nov 2026; each time Sensor stalled
+    # without OOM (TargetDown, Central/compliance disconnects). Go heap
+    # max was 3.1Gi, so 6Gi restores headroom.
     resources:
       requests:
         cpu: 100m
-        memory: 2560Mi
+        memory: 3Gi
       limits:
-        memory: 4Gi
+        memory: 6Gi
   admissionControl:
     # Observe-only: replaces the deprecated listenOn* knobs; new installs
     # since 4.9 default to Enabled. failurePolicy defaults to Ignore
