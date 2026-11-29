@@ -35,7 +35,7 @@ data:
         namespace: omnigent-sandboxes
         service_account: omnigent-runner
         secret_name: omnigent-creds
-        image: ghcr.io/igou-io/igou-devenv@sha256:336a943968de1d62aa9ceed4c87ab936b0401996a8f6d07e34c3b91d8e4aa2ff
+        image: ghcr.io/igou-io/igou-devenv@sha256:43513ab6372f8f1644900394e31139531b97f2679005fda4288420dc636a15a4
         home_size_limit: 8Gi
         pvc_mounts:
           - claim_name: omnigent-sre-codex-auth
