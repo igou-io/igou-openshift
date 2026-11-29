@@ -27,7 +27,7 @@ spec:
           type: RuntimeDefault
       containers:
         - name: verifier
-          image: docker.io/nicolaka/netshoot:latest@sha256:b09d9b21381f47a79b3cbcb30da25266dc17186ea00ae65e99fdc51396f48e70
+          image: docker.io/nicolaka/netshoot:latest@sha256:7c6d613e96cbd29bc74f2d1d35035eeb2ec5e7b1cfbbc3277bd697bc3db7b40a
           imagePullPolicy: IfNotPresent
           command:
             - /bin/sh
