@@ -15,6 +15,7 @@ spec:
     staticConfig:
       static:
         - https://netbootxyz.infra.igou.systems
+        - https://reports.infra.igou.systems
       labels:
         tier: critical
         category: infra

@@ -792,6 +792,12 @@
         href: https://rustfs-cold.infra.igou.systems/rustfs/console/
         siteMonitor: https://rustfs-cold.infra.igou.systems/rustfs/console/
         description: backup object storage
+    # Basic auth, so no siteMonitor: a 401 would show as down. Uptime is
+    # the infra-https-401-ok blackbox probe.
+    - Maintenance reports:
+        icon: mdi-clipboard-text-clock
+        href: https://reports.infra.igou.systems
+        description: routine job reports
 
 - Media & Legacy:
     # biscuit/igounas services ported from the legacy homepage.biscuit tile
