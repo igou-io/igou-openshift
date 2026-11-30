@@ -1,6 +1,6 @@
 # hermes-secops
 
-Security assessment Hermes instance managed by ArgoCD, using `gpt-6.1-sol`
+Security assessment Hermes instance managed by ArgoCD, using `gpt-6.2-sol`
 through the `openai-codex` OAuth provider. Its Codex authentication uses a separate
 OAuth session in private persistent agent storage, outside Git and terminal pods.
 It requests SBOMs for nine explicitly listed `igou-io/igou-*` repositories and
