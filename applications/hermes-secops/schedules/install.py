@@ -14,7 +14,7 @@ def install(paused=False):
     existing = list_jobs(include_disabled=True)
     for definition in definitions:
         schedule = parse_schedule(definition["schedule"])
-        fields = {"model": "gpt-6.1-sol", "provider": "openai-codex",
+        fields = {"model": "gpt-6.2-sol", "provider": "openai-codex",
                   "enabled_toolsets": ["file", "skills", "terminal", "web"],
                   "timezone": "UTC", "catch_up": False,
                   "grace_minutes": 15 if schedule["kind"] == "cron" else None,

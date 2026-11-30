@@ -263,7 +263,7 @@ spec:
       auxiliary:
         vision: &sol_aux
           provider: openai-codex
-          model: gpt-6.1-sol
+          model: gpt-6.2-sol
           reasoning_effort: medium
         compression: *sol_aux
         skills_hub: *sol_aux
@@ -283,14 +283,14 @@ spec:
         background_review: *sol_aux
         moa_aggregator:
           provider: openai-codex
-          model: gpt-6.1-sol
+          model: gpt-6.2-sol
           timeout: 600
           extra_body:
             reasoning:
               effort: medium
         moa_reference:
           provider: openai-codex
-          model: gpt-6.1-sol
+          model: gpt-6.2-sol
           timeout: 600
           extra_body:
             reasoning:
@@ -348,7 +348,7 @@ spec:
             aggregator_temperature: 0.4
             reference_temperature: 0.6
       model:
-        default: gpt-6.1-sol
+        default: gpt-6.2-sol
         provider: openai-codex
       onboarding:
         seen:
