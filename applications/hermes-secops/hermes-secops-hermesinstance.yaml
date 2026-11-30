@@ -380,6 +380,10 @@ spec:
           - skills
           - terminal
           - web
+      # config.yaml is a read-only ConfigMap mount: a lazy/default-plugin
+      # install that edits it leaves a publication journal that blocks startup.
+      security:
+        allow_lazy_installs: false
       slack:
         require_mention: true
       terminal:
