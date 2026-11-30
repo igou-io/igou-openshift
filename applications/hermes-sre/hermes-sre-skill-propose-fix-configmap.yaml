@@ -57,12 +57,12 @@ data:
     acceptance check, and the conventions (block-style YAML; match the
     file's comment density; never touch operator-owned objects). Then launch
     Codex as a managed background process through the `terminal` tool.
-    Use GPT-6.1 Sol with high reasoning. The session pod supplies the sandbox
+    Use GPT-6.2 Sol with high reasoning. The session pod supplies the sandbox
     boundary; Codex inherits its scoped credentials and proxy environment:
 
     ```text
     terminal(
-      command="codex exec --model gpt-6.1-sol -c 'model_reasoning_effort=\"high\"' --dangerously-bypass-approvals-and-sandbox '<spec>'",
+      command="codex exec --model gpt-6.2-sol -c 'model_reasoning_effort=\"high\"' --dangerously-bypass-approvals-and-sandbox '<spec>'",
       workdir="<absolute checkout path printed by pwd>",
       background=true,
       notify=true

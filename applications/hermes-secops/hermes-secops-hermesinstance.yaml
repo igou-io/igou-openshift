@@ -339,7 +339,7 @@ spec:
       auxiliary:
         compression: &sol_aux
           provider: openai-codex
-          model: gpt-6.1-sol
+          model: gpt-6.2-sol
           reasoning_effort: high
         vision: *sol_aux
         title_generation: *sol_aux
@@ -351,7 +351,7 @@ spec:
         catch_up_missed: false
         script_timeout_seconds: 900
       model:
-        default: gpt-6.1-sol
+        default: gpt-6.2-sol
         provider: openai-codex
       platforms:
         api_server:
