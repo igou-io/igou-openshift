@@ -65,6 +65,18 @@
       <label><input type="radio" name="mode" value="wet" checked> Wet cure (brine)</label>
       <label><input type="radio" name="mode" value="dry"> Dry cure (rub)</label>
     </div>
+    <div class="field" style="margin-top:14px">
+      <label for="product">Product</label>
+      <select id="product">
+        <option value="whole" selected>Brined whole muscle: ham, turkey, corned beef, pastrami, Canadian bacon</option>
+        <option value="baconWet">Bacon, brined</option>
+        <option value="baconDry">Bacon, dry-cured</option>
+        <option value="rub">Dry-rubbed whole muscle, cooked: loin, buckboard bacon, turkey breast</option>
+        <option value="sausage">Sausage, hot dogs, ground-meat jerky</option>
+        <option value="custom">Custom</option>
+      </select>
+      <small id="productHint"></small>
+    </div>
   </section>
 
   <div class="warn" id="dryWarn" hidden>
@@ -137,7 +149,7 @@
       <div class="field">
         <label for="ppm">Nitrite target: <span id="ppmOut">150</span> ppm</label>
         <input id="ppm" type="range" min="100" max="200" step="5" value="150">
-        <small>150 recommended; 200 is the maximum.</small>
+        <small id="ppmHint"></small>
       </div>
     </div>
   </section>
@@ -168,6 +180,24 @@
   </section>
 
   <section class="card">
+    <h2>Nitrite and nitrate limits</h2>
+    <table>
+      <thead><tr><th>Product</th><th>Nitrite max</th><th>Nitrate max</th><th>Target here</th></tr></thead>
+      <tbody>
+        <tr><td>Bacon, pumped or immersion</td><td>120 ppm (with 550 ppm ascorbate or erythorbate)</td><td>not permitted</td><td>120 ppm</td></tr>
+        <tr><td>Bacon, dry-cured</td><td>200 ppm</td><td>not permitted</td><td>150 ppm</td></tr>
+        <tr><td>Immersion, pumped or massaged: ham, turkey, corned beef, pastrami</td><td>200 ppm</td><td>700 ppm</td><td>150 ppm</td></tr>
+        <tr><td>Comminuted: sausage, hot dogs, ground jerky</td><td>156 ppm</td><td>1,718 ppm</td><td>150 ppm (0.24% Cure #1)</td></tr>
+        <tr><td>Dry-cured and aged: country ham, prosciutto, salami</td><td>625 ppm</td><td>2,187 ppm</td><td>Cure #2; not covered</td></tr>
+      </tbody>
+    </table>
+    <ul>
+      <li>USDA FSIS maximum <em>ingoing</em> amounts by weight of the product. Nitrite fades during curing and cooking, so finished levels are lower.</li>
+      <li>Prague Powder #1 contains nitrite only. Nitrate comes from Cure #2 (6.25% nitrite plus 4% nitrate) and is for long, uncooked dry cures, where it slowly turns into nitrite.</li>
+    </ul>
+  </section>
+
+  <section class="card">
     <h2>How it works</h2>
     <ul>
       <li><strong>Basis:</strong> every percentage is of the total cure weight: meat only for a dry cure, meat + water for a wet cure.
@@ -184,6 +214,8 @@
   <footer>
     Wet-cure nitrite formula and cure-time estimate from Prof. Greg Blonder's calculator in
     <a href="https://amazingribs.com/tested-recipes/salting-brining-curing-and-injecting/curing-meats-safely/" rel="noopener">The Science of Curing Meats Safely</a>.
+    Nitrite and nitrate limits from <a href="https://www.fsis.usda.gov/sites/default/files/media_file/2021-11/FPLIC-Sausage-Operations-Equations-Quick-Reference.pdf" rel="noopener">USDA FSIS</a>
+    and <a href="https://www.law.cornell.edu/cfr/text/9/424.22" rel="noopener">9 CFR 424.22</a>.
     Salt levels from extension guidance (<a href="https://pods.okstate.edu/fact-sheets/ANSI-3994pod.pdf" rel="noopener">Oklahoma State</a>,
     <a href="https://pubs.ext.vt.edu/458/458-223/458-223.html" rel="noopener">Virginia Tech</a>). Educational use only.
   </footer>
@@ -199,6 +231,15 @@
     custom: 'Set your own salt and sugar.',
   };
 
+  const PRODUCTS = {
+    whole: { mode: 'wet', ppm: 150, max: 200, hint: 'USDA max 200 ppm nitrite for immersion or pumped products.' },
+    baconWet: { mode: 'wet', ppm: 120, max: 120, hint: 'USDA requires exactly 120 ppm for pumped or immersion bacon, plus 550 ppm ascorbate or erythorbate commercially.' },
+    baconDry: { mode: 'dry', ppm: 150, max: 200, hint: 'USDA max 200 ppm for dry-cured bacon. No nitrate (Cure #2) in any bacon.' },
+    rub: { mode: 'dry', ppm: 150, max: 200, hint: 'Cooked dry-rubbed cuts. Long uncooked dry cures (up to 625 ppm with Cure #2) are out of scope.' },
+    sausage: { mode: 'dry', ppm: 150, max: 156, hint: 'USDA max 156 ppm for ground or chopped meat. Mix the cure through the meat.' },
+    custom: { max: 200, hint: 'Set the method and nitrite target yourself.' },
+  };
+
   const $ = id => document.getElementById(id);
   const num = id => parseFloat($(id).value);
   const fmt = (n, d = 1) => n.toLocaleString(undefined, { minimumFractionDigits: d, maximumFractionDigits: d });
@@ -210,6 +251,10 @@
     $('dryWarn').hidden = wet;
     $('ppmOut').textContent = $('ppm').value;
     $('levelHint').textContent = HINTS[$('level').value];
+    const product = PRODUCTS[$('product').value];
+    const sausage = $('product').value === 'sausage';
+    $('productHint').textContent = product.hint;
+    $('ppmHint').textContent = `Max for this product: ${product.max} ppm.`;
 
     const meatG = num('weight') * KG[$('weightUnit').value] * 1000;
     const waterG = wet ? num('water') * KG[$('waterUnit').value] * 1000 : 0;
@@ -237,25 +282,42 @@
     $('saltS').textContent = `${grams(saltTotal)} total incl. PP#1`;
     $('sugarG').textContent = grams(sugar);
     $('sugarS').textContent = perKgMeat(sugar);
-    $('days').textContent = `${fmt(days)} days`;
-    $('daysS').textContent = wet ? `up to ${fmt(days * 1.25)} days max (+25%)` : 'estimate; flip daily';
+    $('days').textContent = sausage ? 'Overnight' : `${fmt(days)} days`;
+    $('daysS').textContent = sausage ? 'mixed in; rest cold 12–24 h before stuffing or cooking'
+      : wet ? `up to ${fmt(days * 1.25)} days max (+25%)` : 'estimate; flip daily';
 
     const notes = [
       `Cure weight basis: ${grams(basis)} (${wet ? 'meat + water' : 'meat'}). Final meat ≈ ${fmt(saltPct)}% salt, ${fmt(sugarPct)}% sugar, ${ppm} ppm nitrite.`,
     ];
+    if (ppm > product.max) notes.push(`${ppm} ppm is above the ${product.max} ppm USDA limit for this product. Lower the nitrite target.`);
     if (salt < 0) notes.push('The PP#1 alone exceeds this salt target, so add no salt. Raise the salt % or lower the nitrite.');
     if (wet) {
       notes.push(`Brine strength at the start ≈ ${fmt((saltTotal) / (waterG + saltTotal + sugar + pp) * 100)}% salt by weight of the liquid.`);
       notes.push('Dissolve everything in the water before adding the meat. Keep it fully submerged and stir occasionally.');
       if (waterG < meatG * 0.5) notes.push('Less water than half the meat weight is hard to keep the meat submerged in; use bags or more water.');
+    } else if (sausage) {
+      notes.push('Mix the cure, salt and sugar evenly through the ground meat before stuffing or forming.');
     } else {
       notes.push('Weigh each piece and scale the amounts to it. The per-kg figures above make this easy.');
     }
     if (saltPct > 3.5) notes.push('Above about 3.5% the meat will taste very salty. Soak in fresh water before cooking to pull some out.');
-    if (inches < 1.5) notes.push('Thin or small bone-in pieces such as drumsticks cure in about 24 hours.');
+    if (inches < 1.5 && !sausage) notes.push('Thin or small bone-in pieces such as drumsticks cure in about 24 hours.');
     $('notes').innerHTML = notes.map(n => `<li>${n}</li>`).join('');
   }
 
+  $('product').addEventListener('change', () => {
+    const p = PRODUCTS[$('product').value];
+    if (p.mode) {
+      document.querySelector(`input[name=mode][value=${p.mode}]`).checked = true;
+      $('ppm').value = p.ppm;
+    }
+    calc();
+  });
+  document.querySelectorAll('input[name=mode]').forEach(el => el.addEventListener('change', () => {
+    const p = PRODUCTS[$('product').value];
+    if (p.mode && p.mode !== el.value) $('product').value = 'custom';
+    calc();
+  }));
   $('level').addEventListener('change', () => {
     const v = $('level').value;
     if (v !== 'custom') { $('saltPct').value = v; $('sugarPct').value = v / 2; }
