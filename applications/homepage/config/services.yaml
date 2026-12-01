@@ -809,7 +809,10 @@
           display: dynamic-list
           mappings:
             name: title
-            label: status
+            # status is only changed/unchanged/failed, so a health report
+            # with warnings reads "unchanged"; show the run's age instead.
+            label: generated_at
+            format: relativeDate
             limit: 20
             target: https://reports.infra.igou.systems/{name}/latest.html
 
