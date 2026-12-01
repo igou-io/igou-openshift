@@ -62,9 +62,12 @@ spec:
     - name: host-journals
       interval: 5m
       rules:
+        # Kernel messages carry no systemd unit, so unit="" keeps
+        # userspace lines that merely quote these strings (e.g. the
+        # health_report playbook's journalctl --grep) from firing it.
         - alert: HostKernelOOM
           expr: |
-            sum by (host) (count_over_time({job="systemd-journal"} |~ `Out of memory|oom-kill|Kernel panic` [10m])) > 0
+            sum by (host) (count_over_time({job="systemd-journal", unit=""} |~ `Out of memory|oom-kill|Kernel panic` [10m])) > 0
           for: 0m
           labels:
             severity: warning
