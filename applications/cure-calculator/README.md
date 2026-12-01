@@ -17,6 +17,9 @@ meat + water for a wet cure, so the meat ends up at that level at equilibrium.
 - **Salt to add** (g) = basis × salt% − PP#1 × 0.9375.
 - **Sugar** (g) = basis × sugar%.
 - **Cure time:** 1.25 × thickness² days (inches); half for a tube or cone.
+- **Product presets** set the method and nitrite target and warn above the
+  USDA FSIS ingoing limit (bacon brined 120 ppm, dry-cured bacon 200,
+  immersion/pumped 200, comminuted 156). The page also lists nitrate limits.
 
 ## Deployment
 
