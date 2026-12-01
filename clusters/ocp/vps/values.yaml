@@ -106,13 +106,3 @@ applications:
       namespace: gotify
     source:
       path: clusters/vps/gotify
-
-  bank:
-    # Stateless; prune the superseded hashed bank-html ConfigMap on each update.
-    autoSyncPrune: true
-    annotations:
-      argocd.argoproj.io/sync-wave: '20'
-    destination:
-      namespace: bank
-    source:
-      path: clusters/vps/bank
