@@ -798,6 +798,20 @@
         icon: mdi-clipboard-text-clock
         href: https://reports.infra.igou.systems
         description: routine job reports
+        # latest.json holds the newest run of every report type
+        # (igou-ansible roles/report_publish).
+        widget:
+          type: customapi
+          url: https://reports.infra.igou.systems/latest.json
+          username: igou
+          password: "{{HOMEPAGE_VAR_REPORTS_PASSWORD}}"
+          refreshInterval: 300000
+          display: dynamic-list
+          mappings:
+            name: title
+            label: status
+            limit: 20
+            target: https://reports.infra.igou.systems/{name}/latest.html
 
 - Media & Legacy:
     # biscuit/igounas services ported from the legacy homepage.biscuit tile
