@@ -1,0 +1,126 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+namespace: cure-calculator
+resources:
+  - cure-calculator-namespace.yaml
+  - default-deny-networkpolicy.yaml
+  - cure-calculator-ingress-networkpolicy.yaml
+# The content hash in the generated name rolls the pod when index.html changes.
+configMapGenerator:
+  - name: cure-calculator-html
+    files:
+      - index.html
+helmCharts:
+  - name: app-template
+    namespace: cure-calculator
+    version: 4.6.2
+    releaseName: cure-calculator
+    repo: oci://ghcr.io/bjw-s-labs/helm
+    valuesFile: values-dummy.yaml
+    valuesInline:
+      defaultPodOptions:
+        affinity:
+          nodeAffinity:
+            preferredDuringSchedulingIgnoredDuringExecution:
+              - weight: 100
+                preference:
+                  matchExpressions:
+                    - key: node-role.kubernetes.io/control-plane
+                      operator: DoesNotExist
+      controllers:
+        cure-calculator:
+          type: deployment
+          replicas: 1
+          strategy: RollingUpdate
+          pod:
+            automountServiceAccountToken: false
+            securityContext:
+              seccompProfile:
+                type: RuntimeDefault
+          containers:
+            app:
+              image:
+                repository: docker.io/nginxinc/nginx-unprivileged
+                tag: 1.30.6-alpine@sha256:f5116ed4606f3eb015dd4a8e28cb9b351476dc0ad4bc6e9f93b19cec130cdf03
+                pullPolicy: IfNotPresent
+              ports:
+                - name: http
+                  containerPort: 8080
+                  protocol: TCP
+              probes:
+                startup:
+                  enabled: true
+                  type: HTTP
+                  path: /
+                  port: 8080
+                  spec:
+                    failureThreshold: 15
+                    periodSeconds: 2
+                    timeoutSeconds: 2
+                readiness:
+                  enabled: true
+                  type: HTTP
+                  path: /
+                  port: 8080
+                  spec:
+                    periodSeconds: 10
+                    timeoutSeconds: 2
+                    failureThreshold: 3
+                liveness:
+                  enabled: true
+                  type: HTTP
+                  path: /
+                  port: 8080
+                  spec:
+                    periodSeconds: 30
+                    timeoutSeconds: 2
+                    failureThreshold: 3
+              resources:
+                requests:
+                  cpu: 5m
+                  memory: 16Mi
+                limits:
+                  memory: 64Mi
+              securityContext:
+                allowPrivilegeEscalation: false
+                runAsNonRoot: true
+                readOnlyRootFilesystem: true
+                capabilities:
+                  drop:
+                    - ALL
+      persistence:
+        html:
+          type: configMap
+          name: cure-calculator-html
+          globalMounts:
+            - path: /usr/share/nginx/html
+              readOnly: true
+        tmp:
+          type: emptyDir
+          globalMounts:
+            - path: /tmp
+      service:
+        app:
+          controller: cure-calculator
+          ports:
+            http:
+              port: 80
+              targetPort: 8080
+              protocol: TCP
+      ingress:
+        app:
+          className: openshift-default
+          annotations:
+            route.openshift.io/termination: edge
+            route.openshift.io/insecure-edge-termination-policy: Redirect
+          hosts:
+            - host: cure-calculator.apps.ocp.igou.systems
+              paths:
+                - path: /
+                  pathType: Prefix
+                  service:
+                    identifier: app
+                    port: http
+      serviceAccount:
+        cure-calculator:
+          enabled: true
