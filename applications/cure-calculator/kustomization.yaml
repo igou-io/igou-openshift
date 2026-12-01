@@ -6,10 +6,15 @@ resources:
   - default-deny-networkpolicy.yaml
   - cure-calculator-ingress-networkpolicy.yaml
 # The content hash in the generated name rolls the pod when index.html changes.
+# IgnoreExtraneous keeps superseded copies from marking the app OutOfSync
+# (app-of-apps auto-prune is off).
 configMapGenerator:
   - name: cure-calculator-html
     files:
       - index.html
+    options:
+      annotations:
+        argocd.argoproj.io/compare-options: IgnoreExtraneous
 helmCharts:
   - name: app-template
     namespace: cure-calculator
