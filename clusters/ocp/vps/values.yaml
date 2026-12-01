@@ -106,3 +106,14 @@ applications:
       namespace: gotify
     source:
       path: clusters/vps/gotify
+
+  scratch:
+    # Prunes superseded hashed nginx/reaper ConfigMaps. Published scratch apps
+    # carry no Argo tracking annotation, so they are never pruned here.
+    autoSyncPrune: true
+    annotations:
+      argocd.argoproj.io/sync-wave: '20'
+    destination:
+      namespace: scratch
+    source:
+      path: clusters/vps/scratch
