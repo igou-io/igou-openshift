@@ -1,0 +1,13 @@
+---
+# Default-deny ingress and egress for namespace cure-calculator. The ingress policy
+# opens only the OpenShift router path to the application.
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: default-deny
+  namespace: cure-calculator
+spec:
+  podSelector: {}
+  policyTypes:
+    - Ingress
+    - Egress
