@@ -808,9 +808,9 @@
           refreshInterval: 300000
           display: dynamic-list
           mappings:
-            name: title
-            # status is only changed/unchanged/failed, so a health report
-            # with warnings reads "unchanged"; show the run's age instead.
+            # "<title> · <status>"; health reports carry their worst host
+            # status (ok, warn, unreachable, error, critical).
+            name: title_status
             label: generated_at
             format: relativeDate
             limit: 20
