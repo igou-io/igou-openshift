@@ -7,14 +7,16 @@ https://cure-calculator.apps.ocp.igou.systems
 
 ## What it calculates
 
-- **Wet cure:** PP#1 (g) = (liters of liquid + kg of meat) × ppm ÷ 1000 ÷ 0.0625
-  (Prof. Blonder's AmazingRibs wet-curing calculator v4).
-- **Dry (equilibrium) cure:** PP#1 (g) = kg of meat × ppm ÷ 1000 ÷ 0.0625. This
-  mode is a local extension; the source article recommends wet cures only.
+Everything is by weight. Percentages are of the cure basis: meat for a dry cure,
+meat + water for a wet cure, so the meat ends up at that level at equilibrium.
+
+- **Salt level:** presets Mild 2%, Regular 3% (default), Strong 6%, or custom.
+  Sugar defaults to half the salt %.
+- **Prague Powder #1** (g) = basis (kg) × ppm ÷ 1000 ÷ 0.0625 (Prof. Blonder's
+  AmazingRibs wet-curing calculator v4; meat-only basis for dry cures).
+- **Salt to add** (g) = basis × salt% − PP#1 × 0.9375.
+- **Sugar** (g) = basis × sugar%.
 - **Cure time:** 1.25 × thickness² days (inches); half for a tube or cone.
-- **Salt and sugar:** Meathead's turkey-leg recipe per lb of meat: ½ tbsp Morton
-  coarse kosher salt (7.2 g), 1½ tbsp packed dark brown sugar (20.6 g), and
-  ½ cup water for wet cures.
 
 ## Deployment
 

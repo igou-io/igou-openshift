@@ -44,6 +44,9 @@
   .stat .s { font-size: .85rem; color: var(--muted); }
   .warn { background: var(--warn-bg); border: 1px solid var(--warn-line); border-radius: 10px; padding: 12px 14px; margin-bottom: 16px; font-size: .92rem; }
   .err { color: var(--accent); font-weight: 600; }
+  table { width: 100%; border-collapse: collapse; font-size: .9rem; }
+  th, td { text-align: left; padding: 6px 8px; border-bottom: 1px solid var(--line); vertical-align: top; }
+  th { color: var(--muted); font-weight: 600; }
   ul { padding-left: 20px; margin: 8px 0 0; }
   li { margin-bottom: 4px; }
   footer { color: var(--muted); font-size: .8rem; }
@@ -54,30 +57,30 @@
 <body>
 <main>
   <h1>Cure Calculator</h1>
-  <p class="sub">Prague Powder #1, salt, sugar and minimum cure time for wet or dry equilibrium cures.</p>
+  <p class="sub">Prague Powder #1, salt, sugar and minimum cure time for wet or dry equilibrium cures. Everything by weight.</p>
 
   <section class="card">
     <h2>Method</h2>
     <div class="seg" role="radiogroup" aria-label="Cure method">
       <label><input type="radio" name="mode" value="wet" checked> Wet cure (brine)</label>
-      <label><input type="radio" name="mode" value="dry"> Dry cure (equilibrium)</label>
+      <label><input type="radio" name="mode" value="dry"> Dry cure (rub)</label>
     </div>
   </section>
 
   <div class="warn" id="dryWarn" hidden>
-    <strong>Dry cure caution.</strong> The source article recommends wet cures for home use because dry cures can create uneven
-    "hot spots." Calculate and apply the cure <em>separately for each piece</em>, seal it (vacuum bag or zipper bag with air removed),
-    flip daily, and hot-smoke or cook to at least 160&nbsp;°F. Not for air-dried or uncooked products.
+    <strong>Dry cure caution.</strong> Calculate and apply the cure <em>separately for each piece</em> so thin areas don't get
+    "hot spots." Seal it (vacuum bag or zipper bag with air removed), flip daily, and hot-smoke or cook to at least 160&nbsp;°F.
+    Not for air-dried or uncooked products.
   </div>
 
   <section class="card">
     <h2>Meat</h2>
     <div class="grid">
       <div class="field">
-        <label for="weight">Trimmed weight</label>
+        <label for="weight">Trimmed meat weight</label>
         <div class="row">
           <input id="weight" type="number" min="0" step="0.1" value="12" inputmode="decimal">
-          <select id="weightUnit"><option value="lb">lb</option><option value="kg">kg</option></select>
+          <select id="weightUnit"><option value="lb">lb</option><option value="kg">kg</option><option value="g">g</option></select>
         </div>
         <small>After removing skin and surface fat.</small>
       </div>
@@ -97,141 +100,171 @@
         </select>
         <small>Tubes cure about twice as fast as slabs of the same thickness.</small>
       </div>
+      <div class="field" id="waterField">
+        <label for="water">Water weight</label>
+        <div class="row">
+          <input id="water" type="number" min="0" step="0.1" value="6" inputmode="decimal">
+          <select id="waterUnit"><option value="lb">lb</option><option value="kg">kg</option><option value="g">g</option></select>
+        </div>
+        <small>Include other liquids. 1 L of water = 1 kg. <button class="link" type="button" id="halfWater">Set to 50% of meat weight</button></small>
+      </div>
     </div>
   </section>
 
   <section class="card">
-    <h2>Cure</h2>
+    <h2>Cure strength</h2>
     <div class="grid">
+      <div class="field">
+        <label for="level">Salt level</label>
+        <select id="level">
+          <option value="2">Mild: 2%</option>
+          <option value="3" selected>Regular: 3%</option>
+          <option value="6">Strong: 6%</option>
+          <option value="custom">Custom</option>
+        </select>
+        <small id="levelHint"></small>
+      </div>
+      <div class="field">
+        <label for="saltPct">Salt % (total)</label>
+        <input id="saltPct" type="number" min="0" max="10" step="0.1" value="3" inputmode="decimal">
+        <small>Includes the salt in the PP#1.</small>
+      </div>
+      <div class="field">
+        <label for="sugarPct">Sugar %</label>
+        <input id="sugarPct" type="number" min="0" max="10" step="0.1" value="1.5" inputmode="decimal">
+        <small>Defaults to half the salt. Flavor only, not part of the cure.</small>
+      </div>
       <div class="field">
         <label for="ppm">Nitrite target: <span id="ppmOut">150</span> ppm</label>
         <input id="ppm" type="range" min="100" max="200" step="5" value="150">
         <small>150 recommended; 200 is the maximum.</small>
-      </div>
-      <div class="field" id="waterField">
-        <label for="water">Water (plus any other liquids)</label>
-        <div class="row">
-          <input id="water" type="number" min="0" step="0.25" value="6" inputmode="decimal">
-          <select id="waterUnit">
-            <option value="cups">cups</option><option value="quarts">quarts</option>
-            <option value="gallons">gallons</option><option value="liters">liters</option>
-          </select>
-        </div>
-        <small>Enough to fully submerge the meat. <button class="link" type="button" id="recipeWater">Use recipe ratio (½ cup per lb)</button></small>
-      </div>
-      <div class="field">
-        <label for="saltType">Salt you're measuring with</label>
-        <select id="saltType">
-          <option value="4.8">Morton coarse kosher</option>
-          <option value="2.8">Diamond Crystal kosher</option>
-          <option value="5.69">Table salt</option>
-        </select>
-        <small>Only changes spoon measures; the gram weight is the same.</small>
       </div>
     </div>
   </section>
 
   <section class="card" aria-live="polite">
     <h2>Results</h2>
-    <p class="err" id="err" hidden>Enter a positive weight and thickness (and water for a wet cure).</p>
+    <p class="err" id="err" hidden>Enter a positive meat weight and thickness (and water for a wet cure).</p>
     <div class="results" id="results">
       <div class="stat"><div class="k">Prague Powder #1</div><div class="v" id="ppG"></div><div class="s" id="ppS"></div></div>
-      <div class="stat"><div class="k">Salt</div><div class="v" id="saltG"></div><div class="s" id="saltS"></div></div>
-      <div class="stat"><div class="k">Dark brown sugar</div><div class="v" id="sugarG"></div><div class="s" id="sugarS"></div></div>
+      <div class="stat"><div class="k">Salt (add)</div><div class="v" id="saltG"></div><div class="s" id="saltS"></div></div>
+      <div class="stat"><div class="k">Sugar</div><div class="v" id="sugarG"></div><div class="s" id="sugarS"></div></div>
       <div class="stat"><div class="k">Minimum cure time</div><div class="v" id="days"></div><div class="s" id="daysS"></div></div>
     </div>
     <ul id="notes"></ul>
   </section>
 
   <section class="card">
+    <h2>Common standards</h2>
+    <table>
+      <thead><tr><th>Style</th><th>Salt</th><th>Sugar</th><th>Cure #1</th></tr></thead>
+      <tbody>
+        <tr><td>Equilibrium brine (ham, turkey, corned beef)</td><td>1.2–1.8% of meat + water</td><td>to taste</td><td>100–200 ppm</td></tr>
+        <tr><td>Equilibrium dry cure (bacon, loin)</td><td>2–2.5% of meat</td><td>~1%</td><td>0.25% of meat (156 ppm)</td></tr>
+        <tr><td>Extension guidance for cured product</td><td>2–3% of meat</td><td>to taste</td><td>within USDA limits</td></tr>
+        <tr><td>Country / dry-cured ham</td><td>6–8% of meat, not equilibrium</td><td>~2%</td><td>uses #2 (nitrate); not this tool</td></tr>
+      </tbody>
+    </table>
+  </section>
+
+  <section class="card">
     <h2>How it works</h2>
     <ul>
-      <li><strong>Wet cure:</strong> PP#1 (g) = (liters of liquid + kg of meat) × ppm ÷ 1000 ÷ 0.0625. The nitrite spreads through the water and the meat, so the amount depends on both.</li>
-      <li><strong>Dry cure:</strong> PP#1 (g) = kg of meat × ppm ÷ 1000 ÷ 0.0625. The whole dose stays with the meat.</li>
+      <li><strong>Basis:</strong> every percentage is of the total cure weight: meat only for a dry cure, meat + water for a wet cure.
+        At equilibrium the meat ends up at that salt, sugar and nitrite level.</li>
+      <li><strong>Prague Powder #1</strong> (g) = basis (kg) × ppm ÷ 1000 ÷ 0.0625. It is 6.25% sodium nitrite and 93.75% salt.</li>
+      <li><strong>Salt to add</strong> (g) = basis × salt% − PP#1 × 0.9375, so the PP#1's own salt counts toward the target.</li>
+      <li><strong>Sugar</strong> (g) = basis × sugar%.</li>
       <li><strong>Cure time:</strong> 1.25 × thickness² days (thickness in inches) for a slab, half that for a tube or cone. For a dry cure this is an estimate.</li>
-      <li><strong>Salt and sugar</strong> use the turkey-leg recipe proportions per lb of meat: ½ tbsp Morton coarse kosher salt (7.2 g) and 1½ tbsp packed dark brown sugar (20.6 g), with ½ cup water for wet cures. Sugar is flavoring, not part of the cure.</li>
-      <li>Use only Prague Powder #1 (6.25% sodium nitrite), never #2, Tender Quick, saltpeter or Himalayan salt. Weigh it; spoons vary by up to 20%.</li>
+      <li>Use only Prague Powder #1, never #2, Tender Quick, saltpeter or Himalayan salt. Use a gram scale.</li>
       <li>Keep curing meat at 34–38 °F in a clean, non-reactive container with distilled or boiled water. Don't stack pieces or reuse cure. Rinse and cook to at least 160 °F. Throw it out if the brine turns cloudy, bubbles or smells off.</li>
     </ul>
   </section>
 
   <footer>
-    Formulas from Prof. Greg Blonder's wet-curing calculator and Meathead's turkey-leg recipe at
-    <a href="https://amazingribs.com/tested-recipes/salting-brining-curing-and-injecting/curing-meats-safely/" rel="noopener">AmazingRibs.com</a>.
-    The dry-cure mode is an extension that is not endorsed by the source. Educational use only.
+    Wet-cure nitrite formula and cure-time estimate from Prof. Greg Blonder's calculator in
+    <a href="https://amazingribs.com/tested-recipes/salting-brining-curing-and-injecting/curing-meats-safely/" rel="noopener">The Science of Curing Meats Safely</a>.
+    Salt levels from extension guidance (<a href="https://pods.okstate.edu/fact-sheets/ANSI-3994pod.pdf" rel="noopener">Oklahoma State</a>,
+    <a href="https://pubs.ext.vt.edu/458/458-223/458-223.html" rel="noopener">Virginia Tech</a>). Educational use only.
   </footer>
 </main>
 <script>
 (() => {
   const NITRITE = 0.0625;           // sodium nitrite fraction in Prague Powder #1
-  const PP_TSP_G = 5.5;             // grams of PP#1 per teaspoon
-  const SALT_G_PER_LB = 7.2;        // 1/2 tbsp Morton coarse kosher (4.8 g/tsp) per lb
-  const SUGAR_G_PER_LB = 20.625;    // 1 1/2 tbsp packed dark brown sugar (13.75 g/tbsp) per lb
-  const SUGAR_TBSP_G = 13.75;
-  const WATER_CUPS_PER_LB = 0.5;
-  const LITERS = { cups: 0.24, quarts: 0.95, gallons: 3.8, liters: 1 };
+  const KG = { lb: 1 / 2.20462, kg: 1, g: 0.001 };
+  const HINTS = {
+    '2': 'Typical equilibrium ham or bacon.',
+    '3': 'Upper end of the usual 2–3% for cured product.',
+    '6': 'Country-ham salty. Soak or rinse well before cooking.',
+    custom: 'Set your own salt and sugar.',
+  };
 
   const $ = id => document.getElementById(id);
   const num = id => parseFloat($(id).value);
   const fmt = (n, d = 1) => n.toLocaleString(undefined, { minimumFractionDigits: d, maximumFractionDigits: d });
-  const spoons = (g, tspG) => {
-    const tsp = g / tspG;
-    return tsp < 4.5 ? `≈ ${fmt(tsp)} tsp` : `≈ ${fmt(tsp / 3)} tbsp`;
-  };
+  const grams = g => g >= 1000 ? `${fmt(g / 1000, 2)} kg` : `${fmt(g, g < 100 ? 1 : 0)} g`;
 
   function calc() {
-    const mode = document.querySelector('input[name=mode]:checked').value;
-    const wet = mode === 'wet';
+    const wet = document.querySelector('input[name=mode]:checked').value === 'wet';
     $('waterField').hidden = !wet;
     $('dryWarn').hidden = wet;
     $('ppmOut').textContent = $('ppm').value;
+    $('levelHint').textContent = HINTS[$('level').value];
 
-    const w = num('weight'), t = num('thick'), water = num('water'), ppm = num('ppm');
-    const kg = $('weightUnit').value === 'kg' ? w : w / 2.2046;
-    const lb = kg * 2.2046;
+    const meatG = num('weight') * KG[$('weightUnit').value] * 1000;
+    const waterG = wet ? num('water') * KG[$('waterUnit').value] * 1000 : 0;
+    const t = num('thick');
     const inches = $('thickUnit').value === 'cm' ? t / 2.54 : t;
-    const liters = wet ? water * LITERS[$('waterUnit').value] : 0;
+    const saltPct = num('saltPct'), sugarPct = num('sugarPct'), ppm = num('ppm');
 
-    const bad = !(kg > 0) || !(inches > 0) || (wet && !(liters > 0));
+    const bad = !(meatG > 0) || !(inches > 0) || (wet && !(waterG > 0)) || !(saltPct >= 0) || !(sugarPct >= 0);
     $('err').hidden = !bad;
     $('results').hidden = bad;
     $('notes').hidden = bad;
     if (bad) return;
 
-    const pp = (liters + kg) * ppm / 1000 / NITRITE;
-    const salt = lb * SALT_G_PER_LB;
-    const sugar = lb * SUGAR_G_PER_LB;
+    const basis = meatG + waterG;
+    const pp = basis * ppm / 1e6 / NITRITE;
+    const saltTotal = basis * saltPct / 100;
+    const salt = saltTotal - pp * (1 - NITRITE);
+    const sugar = basis * sugarPct / 100;
     const days = 1.25 * inches * inches / ($('shape').value === 'tube' ? 2 : 1);
-    const totalG = kg * 1000 + liters * 1000;
-    const eqSalt = (salt + pp * (1 - NITRITE)) / totalG * 100;
+    const perKgMeat = g => `${fmt(g / meatG * 1000)} g per kg of meat`;
 
-    $('ppG').textContent = `${fmt(pp)} g`;
-    $('ppS').textContent = spoons(pp, PP_TSP_G);
-    $('saltG').textContent = `${fmt(salt, 0)} g`;
-    $('saltS').textContent = spoons(salt, num('saltType'));
-    $('sugarG').textContent = `${fmt(sugar, 0)} g`;
-    $('sugarS').textContent = `≈ ${fmt(sugar / SUGAR_TBSP_G)} tbsp packed`;
+    $('ppG').textContent = grams(pp);
+    $('ppS').textContent = perKgMeat(pp);
+    $('saltG').textContent = grams(Math.max(salt, 0));
+    $('saltS').textContent = `${grams(saltTotal)} total incl. PP#1`;
+    $('sugarG').textContent = grams(sugar);
+    $('sugarS').textContent = perKgMeat(sugar);
     $('days').textContent = `${fmt(days)} days`;
     $('daysS').textContent = wet ? `up to ${fmt(days * 1.25)} days max (+25%)` : 'estimate; flip daily';
 
     const notes = [
-      `Final nitrite ≈ ${ppm} ppm across ${wet ? 'meat + liquid' : 'the meat'}; equilibrium salt ≈ ${fmt(eqSalt)}% (PP#1 salt included).`,
+      `Cure weight basis: ${grams(basis)} (${wet ? 'meat + water' : 'meat'}). Final meat ≈ ${fmt(saltPct)}% salt, ${fmt(sugarPct)}% sugar, ${ppm} ppm nitrite.`,
     ];
+    if (salt < 0) notes.push('The PP#1 alone exceeds this salt target, so add no salt. Raise the salt % or lower the nitrite.');
     if (wet) {
-      const recipeCups = lb * WATER_CUPS_PER_LB;
-      notes.push(`Recipe ratio would be ${fmt(recipeCups)} cups of water. More water only changes the PP#1 amount and lowers saltiness; salt and sugar scale with the meat.`);
-      notes.push('Dissolve the salt, sugar and PP#1 in the water before adding the meat. Keep it fully submerged and stir occasionally.');
+      notes.push(`Brine strength at the start ≈ ${fmt((saltTotal) / (waterG + saltTotal + sugar + pp) * 100)}% salt by weight of the liquid.`);
+      notes.push('Dissolve everything in the water before adding the meat. Keep it fully submerged and stir occasionally.');
+      if (waterG < meatG * 0.5) notes.push('Less water than half the meat weight is hard to keep the meat submerged in; use bags or more water.');
     } else {
-      notes.push(`Per lb of meat: ${fmt(pp / lb, 2)} g PP#1, ${fmt(SALT_G_PER_LB)} g salt, ${fmt(SUGAR_G_PER_LB)} g sugar. Weigh each piece and scale these amounts to it.`);
+      notes.push('Weigh each piece and scale the amounts to it. The per-kg figures above make this easy.');
     }
-    if (inches < 1.5) notes.push('Thin or small bone-in pieces such as drumsticks: the turkey-leg recipe cures about 24 hours, not much longer.');
+    if (saltPct > 3.5) notes.push('Above about 3.5% the meat will taste very salty. Soak in fresh water before cooking to pull some out.');
+    if (inches < 1.5) notes.push('Thin or small bone-in pieces such as drumsticks cure in about 24 hours.');
     $('notes').innerHTML = notes.map(n => `<li>${n}</li>`).join('');
   }
 
-  $('recipeWater').addEventListener('click', () => {
-    const w = num('weight');
-    const lb = $('weightUnit').value === 'kg' ? w * 2.2046 : w;
-    if (lb > 0) { $('water').value = fmt(lb * WATER_CUPS_PER_LB, 2).replace(/,/g, ''); $('waterUnit').value = 'cups'; }
+  $('level').addEventListener('change', () => {
+    const v = $('level').value;
+    if (v !== 'custom') { $('saltPct').value = v; $('sugarPct').value = v / 2; }
+    calc();
+  });
+  ['saltPct', 'sugarPct'].forEach(id => $(id).addEventListener('input', () => { $('level').value = 'custom'; }));
+  $('halfWater').addEventListener('click', () => {
+    const meatKg = num('weight') * KG[$('weightUnit').value];
+    if (meatKg > 0) $('water').value = +(meatKg * 0.5 / KG[$('waterUnit').value]).toFixed(2);
     calc();
   });
   document.querySelectorAll('input, select').forEach(el => el.addEventListener('input', calc));
