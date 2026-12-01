@@ -33,7 +33,8 @@ meat + water for a wet cure, so the meat ends up at that level at equilibrium.
   reach TCP/8080. The page has no external dependencies.
 
 Old hashed ConfigMaps are not pruned automatically (app-of-apps disables
-auto-prune); delete stale ones by hand if they accumulate.
+auto-prune). They carry `IgnoreExtraneous`, so they don't mark the app
+OutOfSync; delete stale ones by hand if they accumulate.
 
 ## Local check
 
