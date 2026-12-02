@@ -8,5 +8,7 @@ metadata:
     # (t3-vscode-egress.yml) live here because their selector Services must
     # be in the proxy pods' namespace.
     gateway-access/trusted-lan: 'true'
+    # Admin-only sibling Gateway (VLAN20 dropped at rb5009) for t3-vscode.
+    gateway-access/trusted-lan-admin: 'true'
   annotations:
     argocd.argoproj.io/sync-wave: "-100"

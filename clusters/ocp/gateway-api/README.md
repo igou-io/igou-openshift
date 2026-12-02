@@ -14,6 +14,7 @@ onboard with a single HTTPRoute in their own namespace.
 | `Gateway guest-dmz` | Tier entry point. Managed Envoy Deployment + LoadBalancer Service, pinned to `10.10.152.3` in the MetalLB `guest-dmz` pool via `spec.infrastructure.annotations` |
 | `Certificate gateway-guest-dmz-tls` | Wildcard `*.dmz.igou.systems` via the `cluster-acme` ClusterIssuer (LE production, Cloudflare DNS-01). Envoy hot-reloads the renewed secret via SDS — no restart choreography |
 | `Gateway trusted-lan` | Tier gateway pinned to `10.10.150.3` in the `trusted-lan` pool ([#490](https://github.com/igou-io/igou-openshift/issues/490)). rk8s serves the same tier domain from `10.10.150.129`; per-hostname DNS on the rb5009 decides which cluster serves a name |
+| `Gateway trusted-lan-admin` | Admin-only sibling of `trusted-lan` pinned to `10.10.150.4`, reusing `gateway-trusted-lan-tls`. rb5009 admits VLAN 9/10/99 and drops VLAN20, so `*.lan` names that must stay off the users VLAN (`t3-vscode`) route here. Namespaces opt in with `gateway-access/trusted-lan-admin` |
 | `HTTPRoute trusted-lan-http-redirect` | Redirects port 80 requests for `*.lan.igou.systems` to HTTPS. Radarr, Sonarr, and Prowlarr currently emit HTTP login URLs behind TLS termination, so browsers need this redirect to reach their login pages |
 | `Certificate gateway-trusted-lan-tls` | Wildcard `*.lan.igou.systems`, same issuer. Tier domains are cluster-agnostic — both clusters hold this wildcard |
 
