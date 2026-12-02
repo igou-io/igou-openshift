@@ -3,8 +3,8 @@
 # tailnet: https://t3-vscode.lan.igou.systems -> trusted-lan-admin Gateway
 # (10.10.150.4) -> proxy pod -> WireGuard -> vscode:3773. rb5009
 # (igou-inventory) holds the per-hostname A record and admits only VLAN
-# 9/10/99 to that VIP; auth is t3 pairing tokens. The trusted-lan parentRef
-# stays only until the A record moves to 10.10.150.4.
+# 9/10/99 to that VIP; auth is t3 pairing tokens. Keep it off the shared
+# trusted-lan Gateway, which VLAN20 reaches.
 apiVersion: gateway.networking.k8s.io/v1
 kind: HTTPRoute
 metadata:
@@ -26,10 +26,6 @@ spec:
   # OutOfSync (same wart as the Gateway certificateRefs, #369).
   parentRefs:
     - name: trusted-lan-admin
-      namespace: openshift-ingress
-      group: gateway.networking.k8s.io
-      kind: Gateway
-    - name: trusted-lan
       namespace: openshift-ingress
       group: gateway.networking.k8s.io
       kind: Gateway
