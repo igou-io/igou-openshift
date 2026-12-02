@@ -76,6 +76,8 @@ spec:
         - ipBlock:
             cidr: 10.10.150.3/32
         - ipBlock:
+            cidr: 10.10.150.4/32
+        - ipBlock:
             cidr: 10.10.152.3/32
         - namespaceSelector:
             matchLabels:
@@ -83,6 +85,12 @@ spec:
           podSelector:
             matchLabels:
               gateway.networking.k8s.io/gateway-name: trusted-lan
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: openshift-ingress
+          podSelector:
+            matchLabels:
+              gateway.networking.k8s.io/gateway-name: trusted-lan-admin
         - namespaceSelector:
             matchLabels:
               kubernetes.io/metadata.name: openshift-ingress
