@@ -1,0 +1,63 @@
+---
+# Assisted-installer (central infrastructure management) only. HyperShift and
+# MCE's Cluster API components stay off: ocp already runs upstream Cluster API
+# (components/cluster-api-operator) for casval, and HyperShift force-applies its
+# own cluster.x-k8s.io CRDs. MCE's webhook treats the two as mutually exclusive.
+# Every component is listed so the operator has nothing to add to this atomic
+# list and Argo CD does not fight it.
+apiVersion: multicluster.openshift.io/v1
+kind: MultiClusterEngine
+metadata:
+  name: multiclusterengine
+  annotations:
+    argocd.argoproj.io/sync-options: SkipDryRunOnMissingResource=true,ServerSideApply=true
+    argocd.argoproj.io/sync-wave: '10'
+    # Never render or update these components' CRDs, even if enabled by mistake.
+    installer.openshift.io/externally-managed: >-
+      ["cluster-api","cluster-api-provider-metal3"]
+spec:
+  targetNamespace: multicluster-engine
+  overrides:
+    components:
+      - name: assisted-service
+        enabled: true
+      - name: hive
+        enabled: true
+      - name: console-mce
+        enabled: true
+      - name: server-foundation
+        enabled: true
+      - name: cluster-lifecycle
+        enabled: true
+      - name: cluster-manager
+        enabled: true
+      - name: cluster-permission
+        enabled: true
+      - name: cluster-proxy-addon
+        enabled: true
+      - name: discovery
+        enabled: true
+      - name: fleet-navigation
+        enabled: true
+      - name: managedserviceaccount
+        enabled: true
+      - name: local-cluster
+        enabled: false
+      - name: hypershift
+        enabled: false
+      - name: hypershift-local-hosting
+        enabled: false
+      - name: cluster-api
+        enabled: false
+      - name: cluster-api-provider-aws
+        enabled: false
+      - name: cluster-api-provider-azure-preview
+        enabled: false
+      - name: cluster-api-provider-metal3
+        enabled: false
+      - name: cluster-api-provider-openshift-assisted
+        enabled: false
+      - name: image-based-install-operator
+        enabled: false
+      - name: maestro-preview
+        enabled: false
