@@ -12,7 +12,7 @@ resources:
 helmCharts:
 - name: llmkube
   namespace: llmkube-system
-  version: 0.9.29
+  version: 0.10.19
   releaseName: llmkube
   repo: https://defilantech.github.io/LLMKube
   valuesInline:
@@ -66,6 +66,9 @@ helmCharts:
         registry: ""
         repository: docker.io/curlimages/curl
         tag: "8.18.0"
+        # OpenShift (chart values-openshift.yaml): let the SCC assign fsGroup
+        # from the namespace range instead of injecting the operator default.
+        defaultFSGroup: 0
       env: []
 
     serviceAccount:
@@ -129,6 +132,10 @@ helmCharts:
       accessMode: ReadWriteMany
       storageClass: freenas-nfs-ssd-csi
       size: 100Gi
+      # The root (uid 0, CHOWN/FOWNER) model-cache-prep init container is
+      # rejected by restricted-v2, and the NFS cache root is already 0777, so
+      # downloaders write without it.
+      prep: never
 
     priorityClasses:
       enabled: true
