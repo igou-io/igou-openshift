@@ -196,7 +196,7 @@ Repo-specific behavior:
 - Docker major updates require manual merge by default.
 - Docker images whose package name matches `/igou/` are allowed to automerge, including majors.
 - OCI Helm charts managed by Kustomize do not get Docker digest pinning (`matchDepTypes: HelmChart`, `pinDigests: false`).
-- The `llmkube` Helm chart and `ghcr.io/defilantech/llmkube-controller` image are both disabled in Renovate. Bump `applications/llmkube` chart version and image digest together manually because newer controller builds can drop required args and crash-loop.
+- The `llmkube` controller image is not overridden in `applications/llmkube`: the chart defaults it to its own `appVersion`, so Renovate's chart bump moves chart and controller in lockstep. Do not reintroduce a controller tag/digest pin; one drifted to 0.8.8 under chart 0.9.29 and silently ignored newer CRD fields.
 - `components/democratic-csi/values-common.yaml` has a regex custom manager for
   shared controller/node `tag@sha256` image pins in the chart's nonstandard image
   schema. Its existing compatibility freeze remains in place.
