@@ -186,6 +186,47 @@ clusterRoles:
           - delete
           - patch
           - update
+      # The openshift-sno scenario builds a disposable single-node cluster
+      # through MCE's assisted installer (components/multicluster-engine):
+      # InfraEnv, ClusterDeployment and AgentClusterInstall, and approving
+      # the run's Agent. ClusterImageSets are MCE-managed and only referenced.
+      - apiGroups:
+          - agent-install.openshift.io
+        resources:
+          - infraenvs
+          - agents
+        verbs:
+          - get
+          - list
+          - watch
+          - create
+          - delete
+          - patch
+          - update
+      - apiGroups:
+          - hive.openshift.io
+        resources:
+          - clusterdeployments
+        verbs:
+          - get
+          - list
+          - watch
+          - create
+          - delete
+          - patch
+          - update
+      - apiGroups:
+          - extensions.hive.openshift.io
+        resources:
+          - agentclusterinstalls
+        verbs:
+          - get
+          - list
+          - watch
+          - create
+          - delete
+          - patch
+          - update
 
   # CDI cross-namespace clone authorization: creating a DataVolume that clones
   # from another namespace requires `datavolumes/source create` in the SOURCE
