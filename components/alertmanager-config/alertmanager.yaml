@@ -101,11 +101,21 @@ route:
         - alertname = TargetDown
         - namespace = automation-orchestrator
       receiver: 'null'
-    # Operator and RouterOS update events are informational pushes. Deliver
-    # them before the severity routes, with no resolved push or incident
-    # automation.
+    # RouterOS update availability goes only to Gotify and the Slack
+    # notifications channel; no resolved message, no severity fan-out.
     - matchers:
-        - alertname =~ "OperatorUpdateAvailable|OperatorUpdateCompleted|RouterOSUpdateAvailable"
+        - alertname = RouterOSUpdateAvailable
+      receiver: routeros-update-notifications
+      group_by:
+        - alertname
+        - newest_version
+      group_wait: 10s
+      group_interval: 1m
+      repeat_interval: 24h
+    # Operator lifecycle events are informational pushes. Deliver them before
+    # the severity routes, with no resolved push or incident automation.
+    - matchers:
+        - alertname =~ "OperatorUpdateAvailable|OperatorUpdateCompleted"
         - severity = info
       receiver: operator-update-notifications
       # Also deliver these info alerts to the Slack severity receiver below.
@@ -175,6 +185,21 @@ receivers:
     webhook_configs:
       - url: http://alertmanager-gotify-bridge.gotify.svc:8080/gotify_webhook
         send_resolved: false
+  - name: routeros-update-notifications
+    webhook_configs:
+      - url: http://alertmanager-gotify-bridge.gotify.svc:8080/gotify_webhook
+        send_resolved: false
+    slack_configs:
+      - api_url: https://slack.com/api/chat.postMessage
+        channel: '#igoucloud-notifications'
+        http_config:
+          authorization:
+            credentials_file: /etc/alertmanager/secrets/alertmanager-slack-bot-token/password
+        send_resolved: false
+        title: '{{ .CommonAnnotations.summary }}'
+        text: |-
+          {{ range .Alerts }}{{ .Annotations.description }}
+          {{ end }}
   - name: eda-github-issue
     webhook_configs:
       - url_file: /etc/alertmanager/secrets/alertmanager-eda-event-stream/url
