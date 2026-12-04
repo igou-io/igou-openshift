@@ -228,6 +228,21 @@ clusterRoles:
           - patch
           - update
 
+  # MCE's ocm-validating-webhook makes whoever creates a ClusterDeployment
+  # prove `create managedclustersets/join` on the clusterset in its
+  # cluster.open-cluster-management.io/clusterset label. The openshift-sno
+  # Molecule scenario labels its ClusterDeployment with the default set.
+  - name: molecule-clusterset-join
+    rules:
+      - apiGroups:
+          - cluster.open-cluster-management.io
+        resources:
+          - managedclustersets/join
+        resourceNames:
+          - default
+        verbs:
+          - create
+
   # CDI cross-namespace clone authorization: creating a DataVolume that clones
   # from another namespace requires `datavolumes/source create` in the SOURCE
   # namespace, plus read on the source DataVolume to check it is ready. Bound
@@ -618,6 +633,8 @@ serviceAccounts:
     clusterRoleBindings:
       - name: ansible-molecule-node-reader
         clusterRole: system:node-reader
+      - name: ansible-molecule-clusterset-join
+        clusterRole: molecule-clusterset-join
     pushSecrets:
       - name: ansible-molecule-token-push
         refreshInterval: "0"
