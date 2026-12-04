@@ -5,6 +5,7 @@ resources:
   - default-deny-networkpolicy.yaml
   - allow-observed-networkpolicy.yaml
   - mktxp-namespace.yaml
+  - mktxp-prometheusrule.yaml
 helmCharts:
   - name: app-template
     namespace: mktxp

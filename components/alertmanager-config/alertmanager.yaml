@@ -101,10 +101,11 @@ route:
         - alertname = TargetDown
         - namespace = automation-orchestrator
       receiver: 'null'
-    # Operator lifecycle events are informational pushes. Deliver them before
-    # the severity routes, with no resolved push or incident automation.
+    # Operator and RouterOS update events are informational pushes. Deliver
+    # them before the severity routes, with no resolved push or incident
+    # automation.
     - matchers:
-        - alertname =~ "OperatorUpdateAvailable|OperatorUpdateCompleted"
+        - alertname =~ "OperatorUpdateAvailable|OperatorUpdateCompleted|RouterOSUpdateAvailable"
         - severity = info
       receiver: operator-update-notifications
       # Also deliver these info alerts to the Slack severity receiver below.
