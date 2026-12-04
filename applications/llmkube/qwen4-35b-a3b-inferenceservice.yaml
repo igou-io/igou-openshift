@@ -2,58 +2,62 @@
 apiVersion: inference.llmkube.dev/v1alpha1
 kind: InferenceService
 metadata:
-  name: qwen3-35b-a3b
+  name: qwen4-35b-a3b
   namespace: llmkube-system
   annotations:
     argocd.argoproj.io/sync-options: SkipDryRunOnMissingResource=true,ServerSideApply=true
     # Apply after the Model CR (which is itself applied after the chart).
     argocd.argoproj.io/sync-wave: '6'
 spec:
-  modelRef: qwen3-35b-a3b
+  modelRef: qwen4-35b-a3b
   runtime: llamacpp
-  # Default llamacpp image (ghcr.io/ggml-org/llama.cpp:server) is CPU-only and
-  # ignores --n-gpu-layers. Override with the CUDA build so the 2x RTX 4060 Ti
-  # on casval are actually used for inference.
-  image: ghcr.io/ggml-org/llama.cpp:server-cuda13@sha256:99f83a6cdf63c844098ed6fd987610c9dac99cfeb7c725fe142d0b3397deef3d
+  # Qwen4 (qwen4exp arch: sparse attention + engram + MTP) landed in llama.cpp
+  # b12973 (ggml-org/llama.cpp#33626).
+  image: ghcr.io/ggml-org/llama.cpp:server-cuda13-b12973@sha256:b10f7332e5b5ca9c47650349ced85f4d3d1d9ad4a863fe90ce568444f796f7d0
   # At rest this model is OFF (replicas: 0) along with the casval burst node.
-  # Start an AO casval lease and wait for the node to become Ready before scaling
-  # this model to 1. ArgoCD ignores /spec/replicas, so the live scale-up is not
-  # reverted; the checked-in value remains the resting default.
+  # Scale to 1 (live patch) to bring it up; ArgoCD ignores /spec/replicas.
   replicas: 0
-  # Tuning targets: Qwen3.6-35B-A3B UD-Q5_K_XL (~25 GiB) on 2x RTX 4060 Ti 16 GiB.
-  # Hybrid linear-attn MoE: only 10/40 layers hold a KV cache (2 KV heads), so KV is
-  # tiny — ~1.25 GiB at 64k, ~3.8 GiB at 200k (f16). Native ctx is 256k (n_ctx_train
-  # 262144). At 200k, weights + KV still fit in VRAM with ~1 GiB/GPU headroom (measured
-  # ~2-2.6 GiB free per card at 64k; +~1.3 GiB/GPU KV), so KV stays GPU-resident (no
-  # noKvOffload) and decode stays fast; FA on keeps the prefill compute buffer bounded.
-  # If a large-ctx prefill ever OOMs at the margin, set noKvOffload: true (casval has
-  # 378 GiB RAM; the small hybrid KV makes the PCIe penalty modest).
+  # Tuned 2026-12-04 on 2x RTX 4060 Ti 16 GiB at 200k ctx (llama-server, real
+  # prompts, reviewed): ~78 tok/s decode on short contexts, 68 tok/s at 110k,
+  # 61 tok/s at 199k; prefill ~2.25-2.5k tok/s. A fresh 198,870-token prompt +
+  # 1024 tokens out takes 105 s with 0.93 GiB VRAM free per GPU. Tensor split
+  # beat layer split + MTP (draft-mtp n=2, which needs -ub 256 and
+  # --tensor-split 54,46 to fit) on cold long prompts (105 vs 116 s) and on
+  # 5-turn agent sessions (~104 vs ~110 s); MTP only wins on multi-thousand-
+  # token outputs beyond ~150k depth. Q5/Q6 and q8_0 KV were all slower or
+  # did not fit.
   flashAttention: true
-  jinja: true                # Qwen3.6 chat template is jinja-only (thinking tags)
-  # No fsGroup here: the restricted-v2 SCC injects one from the namespace's
-  # allocated range, and that range changes whenever the namespace is recreated
-  # (a pinned value broke pod admission after the 2026-07 cluster reinstall).
-  # llmkube's fsGroup default of 102 only applies when podSecurityContext is
-  # entirely unset, so keeping seccompProfile here is enough to suppress it.
-  podSecurityContext:
+  jinja: true
+  podSecurityContext:        # no fsGroup pin — SCC injects from the ns range
     seccompProfile:
       type: RuntimeDefault
-  cacheTypeK: f16
-  cacheTypeV: f16            # f16 KV is cheap here (small hybrid KV) and avoids the
-                             # quantized-KV gibberish edge case unsloth flags for 3.6
+  cacheTypeK: f16            # q8_0 KV halves decode speed at 196k depth
+  cacheTypeV: f16
   batchSize: 2048
-  uBatchSize: 512
-  parallelSlots: 1           # single coding-assistant user; >1 splits ctx across slots
+  uBatchSize: 512            # 256 costs ~30% prefill in tensor mode
+  parallelSlots: 1           # single agent user; >1 splits ctx across slots
+  # The 20B engram table is a row lookup: keep it in host RAM, fully resident
+  # (lazy mode would re-read rows from the NFS model cache on demand).
+  tensorOverrides:
+    - per_layer_token_embd=CPU
   extraArgs:
+    # llama.cpp tensor parallelism (+26% decode vs layer split). Passed
+    # here because llmkube maps sharding.strategy "tensor" to --split-mode
+    # row, which this model cannot load. Overrides the operator's earlier
+    # --split-mode layer.
+    - "--split-mode"
+    - "tensor"
+    - "--lazy-mode"
+    - "off"
+    - "--threads"
+    - "16"
     - "--alias"
-    - "qwen3.6-35b-a3b"
+    - "qwen4-35b-a3b"
     - "--reasoning-format"
-    - "deepseek"             # parses <think> into OpenAI `reasoning_content` field
-    # Qwen-recommended "thinking, precise coding/agentic" sampling preset (the model
-    # runs thinking-by-default). presence-penalty 0 avoids the language-mixing the
-    # high-penalty general preset can cause; clients may still override per-request.
+    - "deepseek"             # parses <think> into OpenAI `reasoning_content`
+    # Qwen-recommended thinking-mode sampling (model thinks by default).
     - "--temp"
-    - "0.6"
+    - "1.0"
     - "--top-p"
     - "0.95"
     - "--top-k"
@@ -64,8 +68,8 @@ spec:
     - "0.0"
   resources:
     gpu: 2
-    cpu: "8"
-    memory: "32Gi"
+    cpu: "16"
+    memory: "48Gi"           # ~10.7 GiB resident engram + host buffers
     gpuMemory: "16Gi"
   contextSize: 200000
   endpoint:

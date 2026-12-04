@@ -1,17 +1,16 @@
 # llmkube
 
 Deploys the [LLMKube](https://github.com/defilantech/LLMKube) operator via Helm and
-two inference workloads targeting the casval burst baremetal node:
+one inference workload targeting the casval burst baremetal node:
 
 | Model resource | Model | Quantization | Context | Default replicas |
 |---|---|---|---|---|
-| `qwen3-35b-a3b` | Qwen3.6-35B-A3B | UD-Q5_K_XL | 200,000 | 0 |
-| `qwen38-27b` | Qwen3.8-27B | UD-Q5_K_XL | 131,072 | 0 |
+| `qwen4-35b-a3b` | Qwen4-35B-A3B | UD-Q4_K_XL (engram table in host RAM, tensor split) | 200,000 | 0 |
 
-Qwen3.5-2B and Gemma 4 E2B were removed from GitOps. Prune their Model,
-InferenceService, and Route resources through ArgoCD when delivering this change;
-automatic pruning is disabled. Keep the shared `llmkube-model-cache` PVC for the
-remaining models.
+Qwen4-35B-A3B replaced Qwen3.6-35B-A3B (`qwen3-35b-a3b`) and Qwen3.8-27B
+(`qwen38-27b`) on 2026-12-04; their Model, InferenceService, and Route objects
+were pruned through ArgoCD (automatic pruning is disabled). No Hermes instance
+consumes llmkube models.
 
 ## Directory layout
 
@@ -19,12 +18,9 @@ remaining models.
 applications/llmkube/
 ├── kustomization.yaml                    # Helm chart + inline values + CR references
 ├── llmkube-system-namespace.yaml         # Namespace
-├── qwen3-35b-a3b-model.yaml             # Model CR (downloads GGUF from HuggingFace)
-├── qwen3-35b-a3b-inferenceservice.yaml  # InferenceService CR (deploys llama.cpp server)
-├── qwen3-35b-a3b-route.yaml             # OpenShift Route exposing the model externally
-├── qwen38-27b-model.yaml               # Qwen3.8-27B GGUF source
-├── qwen38-27b-inferenceservice.yaml    # llama.cpp server, scaled to zero at rest
-└── qwen38-27b-route.yaml               # OpenShift Route exposing the model externally
+├── qwen4-35b-a3b-model.yaml             # Model CR (stages both GGUF shards from HuggingFace)
+├── qwen4-35b-a3b-inferenceservice.yaml  # InferenceService CR (deploys llama.cpp server)
+└── qwen4-35b-a3b-route.yaml             # OpenShift Route exposing the model externally
 ```
 
 ## CRD Reference
@@ -243,7 +239,7 @@ spec:
 when you want to run inference:
 
 ```bash
-oc patch inferenceservice qwen3-35b-a3b -n llmkube-system \
+oc patch inferenceservice qwen4-35b-a3b -n llmkube-system \
   --type merge -p '{"spec":{"replicas":1}}'
 ```
 
@@ -309,32 +305,32 @@ Casval node capacity:
 
 ---
 
-## Using the Qwen3.6-35B-A3B endpoint with opencode
+## Using the Qwen4-35B-A3B endpoint with opencode
 
-The `qwen3-35b-a3b` Route exposes the OpenAI-compatible llama.cpp server at:
+The `qwen4-35b-a3b` Route exposes the OpenAI-compatible llama.cpp server at:
 
 ```
-https://qwen3-35b-a3b-llmkube-system.apps.ocp.igou.systems/v1
+https://qwen4-35b-a3b-llmkube-system.apps.ocp.igou.systems/v1
 ```
 
-(verify with `oc get route qwen3-35b-a3b -n llmkube-system -o jsonpath='{.spec.host}'`)
+(verify with `oc get route qwen4-35b-a3b -n llmkube-system -o jsonpath='{.spec.host}'`)
 
 ### Server-side tuning summary
 
-The InferenceService is configured for the model + hardware combination
-(2x RTX 4060 Ti 16 GiB, MoE A3B Q4_K_M):
+Benchmarked 2026-12-04 on casval (2x RTX 4060 Ti 16 GiB, 200k context); full
+results in igou-docs "GPU Operator and LLM Serving".
 
 | Setting | Value | Why |
 |---|---|---|
-| `flashAttention` | `true` | Required to enable V-cache quantization; ~30% attention VRAM savings |
-| `cacheTypeK` / `cacheTypeV` | `q8_0` / `q8_0` | Essentially lossless, ~halves KV VRAM, lets us run 64k ctx |
-| `contextSize` | `65536` | Fits comfortably in remaining VRAM after 20 GiB weights + Q8 KV |
-| `jinja` | `true` | Qwen3.6 chat template is jinja-only (thinking tags) |
-| `parallelSlots` | `1` | Single coding-assistant user; more slots split ctx across slots |
-| `batchSize` / `uBatchSize` | `2048` / `512` | llama.cpp defaults, balanced for prompt eval throughput |
-| `--split-mode layer` + `--tensor-split 1,1` | (operator-default) | `row` mode hurts MoE; equal layer split across both GPUs |
+| Quant | UD-Q4_K_XL | Shard 1 (23 GiB) is the only GPU-resident part; Q5 OOMs at 200k, Q6 needs slow expert offload |
+| `tensorOverrides` | `per_layer_token_embd=CPU` | 20B engram lookup table lives in host RAM |
+| `--lazy-mode off` | extraArgs | Keeps the table resident instead of re-reading rows from the NFS cache |
+| `--split-mode tensor` | extraArgs | +26% decode vs layer split; llmkube's `sharding.strategy: tensor` maps to `row`, which fails to load |
+| `cacheTypeK` / `cacheTypeV` | `f16` / `f16` | q8_0 KV halves decode speed at 196k depth |
+| Speculative decoding | off | MTP only fits with layer split; it lost on cold long prompts and agent sessions |
+| `uBatchSize` | `512` | 256 costs ~30% prefill in tensor mode |
 | `--reasoning-format deepseek` | extraArgs | Parses `<think>` into OpenAI `reasoning_content` field |
-| Sampler | `temp=0.7 top_p=0.8 top_k=20 min_p=0 presence=1.5` | Unsloth Qwen3 non-thinking defaults |
+| Sampler | `temp=1.0 top_p=0.95 top_k=20 min_p=0 presence=0` | Qwen4 thinking-mode defaults |
 
 ### opencode configuration
 
@@ -355,16 +351,16 @@ at the project root). It uses the OpenAI-compatible adapter as documented at
       "npm": "@ai-sdk/openai-compatible",
       "name": "llama-server (igou.systems)",
       "options": {
-        "baseURL": "https://qwen3-35b-a3b-llmkube-system.apps.ocp.igou.systems/v1"
+        "baseURL": "https://qwen4-35b-a3b-llmkube-system.apps.ocp.igou.systems/v1"
       },
       "models": {
-        "qwen3.6-35b-a3b": {
-          "name": "Qwen3.6-35B-A3B (local)",
-          "limit": { "context": 65536, "output": 32768 },
+        "qwen4-35b-a3b": {
+          "name": "Qwen4-35B-A3B (local)",
+          "limit": { "context": 200000, "output": 32768 },
           "reasoning": true,
           "tools": true,
           "temperature": true,
-          "options": { "temperature": 0.7, "top_p": 0.8 }
+          "options": { "temperature": 1.0, "top_p": 0.95 }
         }
       }
     }
@@ -373,12 +369,12 @@ at the project root). It uses the OpenAI-compatible adapter as documented at
 ```
 
 Key points:
-- The model id (`qwen3.6-35b-a3b`) must match the `--alias` set in
-  `qwen3-35b-a3b-inferenceservice.yaml` `extraArgs`.
+- The model id (`qwen4-35b-a3b`) must match the `--alias` set in
+  `qwen4-35b-a3b-inferenceservice.yaml` `extraArgs`.
 - `reasoning: true` paired with the server's `--reasoning-format deepseek`
   causes opencode to render `<think>...</think>` blocks as collapsible reasoning
   rather than leaking them into the chat output.
-- `tools: true` enables function/tool calling, which Qwen3.6 supports.
+- `tools: true` enables function/tool calling, which Qwen4 supports.
 - The Route uses `edge` TLS termination — opencode talks plain HTTPS to the
   router, the router talks HTTP to the in-cluster service.
 - The Route has a `haproxy.router.openshift.io/timeout: 10m` annotation so
@@ -403,9 +399,9 @@ applies the same hardening profile as `claude-run` / `cursor-run`
 ### Quick sanity check
 
 ```bash
-ROUTE=$(oc get route qwen3-35b-a3b -n llmkube-system -o jsonpath='{.spec.host}')
+ROUTE=$(oc get route qwen4-35b-a3b -n llmkube-system -o jsonpath='{.spec.host}')
 curl -sS "https://${ROUTE}/v1/models" | jq
 curl -sS "https://${ROUTE}/v1/chat/completions" \
   -H 'content-type: application/json' \
-  -d '{"model":"qwen3.6-35b-a3b","messages":[{"role":"user","content":"hello"}]}' | jq
+  -d '{"model":"qwen4-35b-a3b","messages":[{"role":"user","content":"hello"}]}' | jq
 ```

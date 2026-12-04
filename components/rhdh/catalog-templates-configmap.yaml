@@ -1814,7 +1814,7 @@ data:
                       ui:help: >-
                         @high/@medium/@low suffix sets reasoning effort.
                         llmkube/* = locally served cluster models (no API cost;
-                        qwen38-27b needs casval up)
+                        qwen4-35b-a3b needs casval up)
                       enum:
                         - opencode-go/kimi-k2.7-code
                         - opencode-go/kimi-k3
@@ -1830,7 +1830,7 @@ data:
                         - opencode-go/minimax-m3
                         - opencode-go/minimax-m2.7
                         - opencode/deepseek-v4-flash-free
-                        - llmkube/qwen38-27b
+                        - llmkube/qwen4-35b-a3b
                 - required:
                     - model
                   properties:
