@@ -300,6 +300,15 @@ applications:
     source:
       path: components/agent-sandbox-operator
 
+  # Assisted-installer only (InfraEnv/AgentClusterInstall) for disposable
+  # Molecule clusters. HyperShift stays off; see the component README.
+  multicluster-engine:
+    annotations:
+      argocd.argoproj.io/compare-options: IgnoreExtraneous
+      argocd.argoproj.io/sync-wave: '10'
+    source:
+      path: components/multicluster-engine
+
   # LokiStack + ClusterLogForwarder operands for central logging (issue
   # #382): store = RustFS S3 (hot instance) via ESO, tenants
   # application/infrastructure/audit. After the loki-operator and
