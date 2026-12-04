@@ -1,0 +1,28 @@
+---
+# Informational push when MikroTik publishes a RouterOS update on a device's
+# configured channel (mktxp check_for_updates). mktxp_* series only exist in
+# UWM, hence the leaf-prometheus evaluation-scope label.
+apiVersion: monitoring.coreos.com/v1
+kind: PrometheusRule
+metadata:
+  name: mktxp
+  labels:
+    app.kubernetes.io/name: mktxp
+    app.kubernetes.io/part-of: mktxp
+    openshift.io/prometheus-rule-evaluation-scope: leaf-prometheus
+spec:
+  groups:
+    - name: mktxp.updates
+      rules:
+        - alert: RouterOSUpdateAvailable
+          expr: max by (routerboard_name, routerboard_address, newest_version) (mktxp_system_update_available) == 1
+          for: 15m
+          labels:
+            severity: info
+          annotations:
+            summary: >-
+              RouterOS update available: {{ $labels.routerboard_name }} -> {{ $labels.newest_version }}
+            description: |
+              RouterOS {{ $labels.newest_version }} is available for
+              {{ $labels.routerboard_name }} ({{ $labels.routerboard_address }}).
+              Upgrade with the david_igou.routeros_configuration upgrade role.
