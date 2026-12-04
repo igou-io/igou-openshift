@@ -15,7 +15,7 @@ node advertising two NVIDIA GPUs) and exclude the 2 GiB P620 on p330. The
 pod also carries the burst nodeSelector and `workload=burst` toleration.
 
 Claiming both GPUs means ComfyUI and casval-hosted llmkube models
-(`qwen3-35b`, `qwen38-27b`) cannot run concurrently. Scale those to `0`
+(`qwen4-35b-a3b`) cannot run concurrently. Scale those to `0`
 before starting ACE-Step.
 
 ArgoCD ignores `/spec/replicas` and uses `RespectIgnoreDifferences=true`, so

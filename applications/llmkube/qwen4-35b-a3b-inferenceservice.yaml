@@ -1,0 +1,86 @@
+---
+apiVersion: inference.llmkube.dev/v1alpha1
+kind: InferenceService
+metadata:
+  name: qwen4-35b-a3b
+  namespace: llmkube-system
+  annotations:
+    argocd.argoproj.io/sync-options: SkipDryRunOnMissingResource=true,ServerSideApply=true
+    # Apply after the Model CR (which is itself applied after the chart).
+    argocd.argoproj.io/sync-wave: '6'
+spec:
+  modelRef: qwen4-35b-a3b
+  runtime: llamacpp
+  # Qwen4 (qwen4exp arch: sparse attention + engram + MTP) landed in llama.cpp
+  # b12973 (ggml-org/llama.cpp#33626).
+  image: ghcr.io/ggml-org/llama.cpp:server-cuda13-b12973@sha256:b10f7332e5b5ca9c47650349ced85f4d3d1d9ad4a863fe90ce568444f796f7d0
+  # At rest this model is OFF (replicas: 0) along with the casval burst node.
+  # Scale to 1 (live patch) to bring it up; ArgoCD ignores /spec/replicas.
+  replicas: 0
+  # Tuned 2026-12-04 on 2x RTX 4060 Ti 16 GiB at 200k ctx (llama-server, real
+  # prompts, reviewed): ~78 tok/s decode on short contexts, 68 tok/s at 110k,
+  # 61 tok/s at 199k; prefill ~2.25-2.5k tok/s. A fresh 198,870-token prompt +
+  # 1024 tokens out takes 105 s with 0.93 GiB VRAM free per GPU. Tensor split
+  # beat layer split + MTP (draft-mtp n=2, which needs -ub 256 and
+  # --tensor-split 54,46 to fit) on cold long prompts (105 vs 116 s) and on
+  # 5-turn agent sessions (~104 vs ~110 s); MTP only wins on multi-thousand-
+  # token outputs beyond ~150k depth. Q5/Q6 and q8_0 KV were all slower or
+  # did not fit.
+  flashAttention: true
+  jinja: true
+  podSecurityContext:        # no fsGroup pin — SCC injects from the ns range
+    seccompProfile:
+      type: RuntimeDefault
+  cacheTypeK: f16            # q8_0 KV halves decode speed at 196k depth
+  cacheTypeV: f16
+  batchSize: 2048
+  uBatchSize: 512            # 256 costs ~30% prefill in tensor mode
+  parallelSlots: 1           # single agent user; >1 splits ctx across slots
+  # The 20B engram table is a row lookup: keep it in host RAM, fully resident
+  # (lazy mode would re-read rows from the NFS model cache on demand).
+  tensorOverrides:
+    - per_layer_token_embd=CPU
+  extraArgs:
+    # llama.cpp tensor parallelism (+26% decode vs layer split). Passed
+    # here because llmkube maps sharding.strategy "tensor" to --split-mode
+    # row, which this model cannot load. Overrides the operator's earlier
+    # --split-mode layer.
+    - "--split-mode"
+    - "tensor"
+    - "--lazy-mode"
+    - "off"
+    - "--threads"
+    - "16"
+    - "--alias"
+    - "qwen4-35b-a3b"
+    - "--reasoning-format"
+    - "deepseek"             # parses <think> into OpenAI `reasoning_content`
+    # Qwen-recommended thinking-mode sampling (model thinks by default).
+    - "--temp"
+    - "1.0"
+    - "--top-p"
+    - "0.95"
+    - "--top-k"
+    - "20"
+    - "--min-p"
+    - "0.0"
+    - "--presence-penalty"
+    - "0.0"
+  resources:
+    gpu: 2
+    cpu: "16"
+    memory: "48Gi"           # ~10.7 GiB resident engram + host buffers
+    gpuMemory: "16Gi"
+  contextSize: 200000
+  endpoint:
+    port: 8080
+    type: ClusterIP
+  priority: normal
+  # Schedule exclusively on the casval burst baremetal node
+  nodeSelector:
+    node-role.kubernetes.io/burst: ""
+  tolerations:
+    - key: workload
+      operator: Equal
+      value: burst
+      effect: NoSchedule

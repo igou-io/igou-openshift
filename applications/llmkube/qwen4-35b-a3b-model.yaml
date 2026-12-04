@@ -1,0 +1,38 @@
+---
+apiVersion: inference.llmkube.dev/v1alpha1
+kind: Model
+metadata:
+  name: qwen4-35b-a3b
+  namespace: llmkube-system
+  annotations:
+    argocd.argoproj.io/sync-options: SkipDryRunOnMissingResource=true,ServerSideApply=true
+    # Apply after the Helm-rendered chart (CRDs + controller) is in place.
+    argocd.argoproj.io/sync-wave: '5'
+spec:
+  # Qwen4-35B-A3B is 57B on disk: 35B MoE + a 20B n-gram "engram" lookup table
+  # (per_layer_token_embd) + 1-layer MTP head. unsloth ships each quant as two
+  # shards; shard 2 is only the engram table (IQ4_NL for UD-Q4_K_XL, 10.7 GiB),
+  # which the InferenceService keeps in host RAM. Shard 1 (23.0 GiB) is what has
+  # to fit in VRAM. UD-Q5_K_XL (25.9 GiB) OOMs llama-server at 200k ctx on
+  # 2x 16 GiB, and Q6 needs expert offload that costs more speed than it buys
+  # (benchmarked 2026-12-04, see igou-docs "GPU Operator and LLM Serving").
+  # llmkube (>= 0.9.x) stages spec.files only from hf:// or s3:// sources; an
+  # https:// prefix is fetched as one file (404) and a bare repo ID is left to
+  # the runtime to resolve.
+  source: hf://unsloth/Qwen4-35B-A3B-GGUF
+  files:
+    - UD-Q4_K_XL/Qwen4-35B-A3B-UD-Q4_K_XL-00001-of-00002.gguf
+    - UD-Q4_K_XL/Qwen4-35B-A3B-UD-Q4_K_XL-00002-of-00002.gguf
+  format: gguf
+  quantization: Q4_K_XL
+  hardware:
+    accelerator: cuda
+    gpu:
+      enabled: true
+      count: 2
+      layers: -1
+      memory: "16Gi"
+      vendor: nvidia
+  resources:
+    cpu: "8"
+    memory: "32Gi"
