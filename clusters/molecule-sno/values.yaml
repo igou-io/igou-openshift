@@ -1,0 +1,37 @@
+---
+projects:
+
+  cluster-config:
+    description: Project for overall cluster configuration
+    namespace: openshift-gitops
+    sourceRepos:
+      - "{{ .Values.default.app.source.repoURL }}"
+    destinations: |
+      - namespace: '*'
+        server: https://kubernetes.default.svc
+    extraFields: |
+      clusterResourceWhitelist:
+      - group: '*'
+        kind: '*'
+
+applications:
+
+  # A real shared component that needs no secrets: an OLM install and an
+  # operator resource, synced in wave order.
+  metallb-operator:
+    annotations:
+      argocd.argoproj.io/compare-options: IgnoreExtraneous
+      argocd.argoproj.io/sync-wave: '5'
+    destination:
+      namespace: metallb-system
+    source:
+      path: components/metallb-operator
+
+  # Values substituted by the bootstrap's setenv plugin.
+  fixture:
+    annotations:
+      argocd.argoproj.io/sync-wave: '10'
+    destination:
+      namespace: gitops-fixture
+    source:
+      path: clusters/molecule-sno/fixture

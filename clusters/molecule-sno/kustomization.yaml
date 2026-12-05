@@ -1,0 +1,17 @@
+---
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+
+# Test root for igou-ansible's openshift-gitops-bootstrap Molecule scenario,
+# which bootstraps a disposable single-node cluster with
+# playbooks/openshift/bootstrap_gitops.yaml and target_cluster=molecule-sno.
+# It leaves out groups/all: its ingresscontroller needs ocp's acme-apps
+# certificate and its cert-manager-operator needs External Secrets.
+
+helmGlobals:
+  chartHome: ../../.helm/charts
+
+helmCharts:
+  - name: argocd-app-of-app
+    valuesFile: values.yaml
+    namespace: openshift-gitops
