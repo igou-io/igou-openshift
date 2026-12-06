@@ -104,7 +104,7 @@ spec:
   # Prepare the empty workspace claim before any subPath mounts are used.
   initContainers:
     - name: workspace-init
-      image: ghcr.io/igou-io/hermes-agent-k8s@sha256:9ceb210b3758ed2cfd5b9e7a0555ade165f14cd85e904fa55e22599403f7e6d2
+      image: ghcr.io/igou-io/hermes-agent-k8s@sha256:da9697d009a3f612ec1e15dbce4c18c7af73cdf3f248d8ff92864546ed607b43
       command:
         - /bin/sh
         - -ec
@@ -135,7 +135,7 @@ spec:
           mountPath: /workspace-volume
     # Native cron API owns its store and preserves execution history and pauses.
     - name: secops-schedules
-      image: ghcr.io/igou-io/hermes-agent-k8s@sha256:9ceb210b3758ed2cfd5b9e7a0555ade165f14cd85e904fa55e22599403f7e6d2
+      image: ghcr.io/igou-io/hermes-agent-k8s@sha256:da9697d009a3f612ec1e15dbce4c18c7af73cdf3f248d8ff92864546ed607b43
       command:
         - /opt/hermes/.venv/bin/python
         - /opt/data/scripts/secops/install.py
@@ -194,7 +194,7 @@ spec:
           targetPort: 9119
   sidecars:
     - name: dashboard
-      image: ghcr.io/igou-io/hermes-agent-k8s@sha256:9ceb210b3758ed2cfd5b9e7a0555ade165f14cd85e904fa55e22599403f7e6d2
+      image: ghcr.io/igou-io/hermes-agent-k8s@sha256:da9697d009a3f612ec1e15dbce4c18c7af73cdf3f248d8ff92864546ed607b43
       imagePullPolicy: IfNotPresent
       args:
         - dashboard
