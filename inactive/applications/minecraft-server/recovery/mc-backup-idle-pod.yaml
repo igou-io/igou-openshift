@@ -9,7 +9,7 @@ spec:
   restartPolicy: Always
   containers:
     - name: mc-backup
-      image: itzg/mc-backup:latest@sha256:f5127a1d196cb76f4d6b4d5d76d46e85c3659299e5d40dc85ca420631c6082ae
+      image: itzg/mc-backup:latest@sha256:212959681a7c28dc54dcf2ca7312605569869671e71900379ff1617a8fa6a5b7
       imagePullPolicy: IfNotPresent
       command:
         - /bin/sh
