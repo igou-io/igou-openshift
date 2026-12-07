@@ -817,12 +817,11 @@
             target: https://reports.infra.igou.systems/{name}/latest.html
 
 - Media & Legacy:
-    # biscuit/igounas services ported from the legacy homepage.biscuit tile
-    # set (this page replaces it).
+    # TrueNAS/igounas services; RomM sits behind the infra reverse proxy.
     - RomM:
         icon: romm.png
-        href: https://romm.biscuit.igou.systems
-        siteMonitor: https://romm.biscuit.igou.systems
+        href: https://romm.infra.igou.systems
+        siteMonitor: https://romm.infra.igou.systems
         description: rom library
     - qBittorrent:
         icon: qbittorrent.png
