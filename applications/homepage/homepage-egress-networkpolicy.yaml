@@ -59,14 +59,12 @@ spec:
         - port: 443
           protocol: TCP
     # HTTP availability checks for linked off-cluster services: the infra
-    # reverse proxy (RustFS, UniFi, netboot.xyz), legacy NAS and RomM.
+    # reverse proxy (RustFS, UniFi, netboot.xyz, RomM) and legacy NAS.
     - to:
         - ipBlock:
             cidr: 10.10.9.243/32
         - ipBlock:
             cidr: 10.10.9.224/32
-        - ipBlock:
-            cidr: 10.10.45.240/32
       ports:
         - port: 443
           protocol: TCP
