@@ -12,7 +12,7 @@ spec:
   pruner:
     disabled: false
     schedule: "0 4 * * *"
-    keep: 20
+    keep: 5
     resources:
       - pipelinerun
       - taskrun

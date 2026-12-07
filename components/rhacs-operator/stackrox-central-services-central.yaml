@@ -79,7 +79,9 @@ spec:
         replicas: 1
       resources:
         requests:
-          cpu: 1500m
+          # Idle at ~2m between scans; bursts use the 4-core limit. The
+          # 1500m default reserved a fifth of a small worker for nothing.
+          cpu: 250m
           memory: 512Mi
         limits:
           cpu: '4'

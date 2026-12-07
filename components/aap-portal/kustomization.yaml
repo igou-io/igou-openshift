@@ -41,6 +41,15 @@ helmCharts:
             auth:
               existingSecret: aap-portal-postgresql-auth
           backstage:
+            # Prefer workers so the portal does not add to control-plane load.
+            affinity:
+              nodeAffinity:
+                preferredDuringSchedulingIgnoredDuringExecution:
+                  - weight: 100
+                    preference:
+                      matchExpressions:
+                        - key: node-role.kubernetes.io/control-plane
+                          operator: DoesNotExist
             # Pin the hub digest; the chart's floating 1.10 tag left the pod on an
             # older build after Red Hat published CVE fixes (CVE-2026-111497).
             image:

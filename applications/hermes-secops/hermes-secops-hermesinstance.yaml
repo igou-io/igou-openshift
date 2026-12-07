@@ -166,6 +166,17 @@ spec:
           mountPath: /opt/data/scripts/secops
           readOnly: true
 
+  # Keep the gateway off the single control plane when a worker has room;
+  # preferred (not required) so it still runs if every worker is down.
+  scheduling:
+    affinity:
+      nodeAffinity:
+        preferredDuringSchedulingIgnoredDuringExecution:
+          - weight: 100
+            preference:
+              matchExpressions:
+                - key: node-role.kubernetes.io/control-plane
+                  operator: DoesNotExist
   resources:
     requests:
       cpu: 250m
