@@ -14,3 +14,12 @@ spec:
   name: rhbk-operator
   source: redhat-operators
   sourceNamespace: openshift-marketplace
+  config:
+    env:
+      # The operator defaults Keycloak pods to imagePullPolicy Always, but the
+      # image is a digest pin hosted on in-cluster Quay, and Quay's startup
+      # validation needs Keycloak OIDC. After a node outage on 2026-12-10 the
+      # two deadlocked (keycloak-0 ImagePullBackOff on a node with the image
+      # cached; Quay CrashLoopBackOff). IfNotPresent breaks the cycle.
+      - name: KC_OPERATOR_KEYCLOAK_IMAGE_PULL_POLICY
+        value: IfNotPresent
