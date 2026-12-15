@@ -18,4 +18,5 @@ spec:
   privateKey:
     rotationPolicy: Always
     algorithm: ECDSA
-    size: 256
+    size: 384
+    encoding: PKCS8
