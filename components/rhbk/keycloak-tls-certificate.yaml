@@ -14,9 +14,9 @@ spec:
   duration: 2160h0m0s # 90d
   renewBefore: 360h0m0s # 15d
   privateKey:
-    algorithm: RSA
-    size: 4096
-    encoding: PKCS1
+    algorithm: ECDSA
+    size: 384
+    encoding: PKCS8
     rotationPolicy: Always
   usages:
     - server auth

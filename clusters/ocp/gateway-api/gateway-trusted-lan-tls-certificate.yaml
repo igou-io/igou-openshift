@@ -16,9 +16,9 @@ spec:
     organizations:
       - Igou
   privateKey:
-    size: 4096
-    algorithm: RSA
-    encoding: PKCS1
+    size: 384
+    algorithm: ECDSA
+    encoding: PKCS8
     rotationPolicy: Always
   dnsNames:
     # Tier domains are cluster-agnostic: rk8s holds this wildcard too, and
