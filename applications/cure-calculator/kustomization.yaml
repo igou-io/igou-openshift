@@ -15,6 +15,12 @@ configMapGenerator:
     options:
       annotations:
         argocd.argoproj.io/compare-options: IgnoreExtraneous
+  - name: cure-calculator-nginx
+    files:
+      - nginx.conf
+    options:
+      annotations:
+        argocd.argoproj.io/compare-options: IgnoreExtraneous
 helmCharts:
   - name: app-template
     namespace: cure-calculator
@@ -44,10 +50,20 @@ helmCharts:
                 type: RuntimeDefault
           containers:
             app:
+              # Red Hat rebuilds UBI nginx for package fixes; the nginxinc
+              # image went unrebuilt while Alpine shipped them.
               image:
-                repository: docker.io/nginxinc/nginx-unprivileged
-                tag: 1.30.6-alpine@sha256:f5116ed4606f3eb015dd4a8e28cb9b351476dc0ad4bc6e9f93b19cec130cdf03
+                repository: registry.access.redhat.com/ubi10/nginx-126
+                tag: latest@sha256:8ee0d86bc3400b99bacdf4643609e045010019ec5b8ae07cf1f41232bcbd102d
                 pullPolicy: IfNotPresent
+              command:
+                - nginx
+                - -e
+                - stderr
+                - -c
+                - /opt/app-root/etc/cure/nginx.conf
+                - -g
+                - daemon off;
               ports:
                 - name: http
                   containerPort: 8080
@@ -98,7 +114,13 @@ helmCharts:
           type: configMap
           name: cure-calculator-html
           globalMounts:
-            - path: /usr/share/nginx/html
+            - path: /opt/app-root/src
+              readOnly: true
+        nginx:
+          type: configMap
+          name: cure-calculator-nginx
+          globalMounts:
+            - path: /opt/app-root/etc/cure
               readOnly: true
         tmp:
           type: emptyDir
