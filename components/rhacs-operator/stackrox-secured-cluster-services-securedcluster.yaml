@@ -46,8 +46,10 @@ spec:
         requests:
           cpu: 100m
           memory: 320Mi
+        # eBPF buffers scale with CPU count: 1Gi OOMKills Collector at startup
+        # on casval (192 CPUs); 16-CPU nodes use about 300Mi.
         limits:
-          memory: 1Gi
+          memory: 2Gi
     compliance:
       resources:
         requests:
