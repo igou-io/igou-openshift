@@ -30,7 +30,6 @@ spec:
         - https://prometheus.rk8s.igou.systems
         # Remaining services linked from Homepage; keep continuous alerting
         # alongside its on-demand siteMonitor badges.
-        - https://portal.apps.ocp.igou.systems
         - https://orchestrator.apps.ocp.igou.systems
         - https://central-stackrox.apps.ocp.igou.systems
         - https://alertmanager.rk8s.igou.systems

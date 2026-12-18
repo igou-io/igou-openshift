@@ -49,11 +49,6 @@
             name: name
             label: status
             limit: 4
-    - AAP Portal:
-        icon: sh-red-hat.svg
-        href: https://portal.apps.ocp.igou.systems
-        siteMonitor: https://portal.apps.ocp.igou.systems
-        description: automation portal
     - Automation Orchestrator:
         icon: sh-red-hat.svg
         href: https://orchestrator.apps.ocp.igou.systems
