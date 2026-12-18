@@ -26,8 +26,10 @@ meat + water for a wet cure, so the meat ends up at that level at equilibrium.
 - `index.html` becomes the `cure-calculator-html` ConfigMap through
   `configMapGenerator`. Its content hash is in the name, so editing the page
   rolls the pod.
-- Image: `docker.io/nginxinc/nginx-unprivileged` (stable, digest-pinned), port
-  `8080`, read-only root filesystem with an `emptyDir` at `/tmp`.
+- Image: `registry.access.redhat.com/ubi10/nginx-126` (digest-pinned), port
+  `8080`, read-only root filesystem with an `emptyDir` at `/tmp`. `nginx.conf`
+  (the `cure-calculator-nginx` ConfigMap) replaces the image's config: two
+  workers instead of one per CPU, logs to the pod log, temp files in `/tmp`.
 - Runs under `restricted-v2` with an OpenShift-assigned UID and no service-account token.
 - Network policy: default-deny ingress and egress; only the OpenShift router may
   reach TCP/8080. The page has no external dependencies.
