@@ -28,7 +28,6 @@ spec:
   # Static inventory of cluster-apps namespaces; update all six policies
   # when adding, moving, or retiring an application namespace.
   scope:
-    - namespace: aap-portal
     - namespace: ace-step
     - namespace: ansible-automation-platform
     - namespace: ansible-collection-bench
