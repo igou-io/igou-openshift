@@ -1,0 +1,66 @@
+apiVersion: apps/v1
+kind: DaemonSet
+metadata:
+  name: ups-shutdown
+  namespace: ups-shutdown
+spec:
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: ups-shutdown
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: ups-shutdown
+    spec:
+      serviceAccountName: ups-shutdown
+      # hostPID: the power-off enters PID 1's namespaces.
+      # hostNetwork + node DNS: no dependency on OVN or cluster DNS while the
+      # cluster is going down.
+      hostPID: true
+      hostNetwork: true
+      dnsPolicy: Default
+      priorityClassName: system-node-critical
+      terminationGracePeriodSeconds: 10
+      tolerations:
+        # Every node, including the control plane and the casval burst node.
+        - operator: Exists
+      containers:
+        - name: ups-shutdown
+          # TODO: pin to the digest published by igou-containers#393.
+          image: ghcr.io/igou-io/ups-shutdown:latest
+          env:
+            - name: UPS
+              value: cyberpower1500@upsmonitor.igou.systems
+            - name: NUT_USER
+              value: monitor
+            - name: NUT_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: ups-shutdown-nut
+                  key: password
+            - name: NODE_NAME
+              valueFrom:
+                fieldRef:
+                  fieldPath: spec.nodeName
+            - name: DEFAULT_DELAY
+              value: "30"
+            # Staged rollout: log "would power off" until the FSD drill passes.
+            - name: DRY_RUN
+              value: "true"
+          securityContext:
+            privileged: true
+            runAsUser: 0
+          resources:
+            requests:
+              cpu: 5m
+              memory: 16Mi
+            limits:
+              memory: 64Mi
+          volumeMounts:
+            - name: delays
+              mountPath: /etc/ups-shutdown
+              readOnly: true
+      volumes:
+        - name: delays
+          configMap:
+            name: ups-shutdown-delays
