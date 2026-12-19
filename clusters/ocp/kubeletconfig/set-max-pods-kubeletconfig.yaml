@@ -10,3 +10,8 @@ spec:
   kubeletConfig:
     maxPods: 1000
     podsPerCore: 50
+    # Graceful node shutdown, kept equal to graceful-node-shutdown-kubeletconfig.yaml.
+    # A KubeletConfig renders the pool's whole kubelet config, so the master
+    # pool's settings must live in this one object.
+    shutdownGracePeriod: 60s
+    shutdownGracePeriodCriticalPods: 20s

@@ -1,0 +1,17 @@
+apiVersion: machineconfiguration.openshift.io/v1
+kind: KubeletConfig
+metadata:
+  name: graceful-node-shutdown
+spec:
+  # The worker pool's generated kubelet MachineConfig is also selected by the
+  # kata-oc and casval pools (both select role worker), so this covers
+  # truenas-w1, hpg5, p330 and casval.
+  machineConfigPoolSelector:
+    matchLabels:
+      pools.operator.machineconfiguration.openshift.io/worker: ""
+  kubeletConfig:
+    # On a systemd poweroff (for example from ups-shutdown on UPS battery),
+    # terminate pods and unmount TrueNAS volumes before the node goes down:
+    # 40 s for regular pods, then 20 s for system-critical ones.
+    shutdownGracePeriod: 60s
+    shutdownGracePeriodCriticalPods: 20s
