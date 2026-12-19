@@ -26,8 +26,7 @@ spec:
         - operator: Exists
       containers:
         - name: ups-shutdown
-          # TODO: pin to the digest published by igou-containers#393.
-          image: ghcr.io/igou-io/ups-shutdown:latest
+          image: ghcr.io/igou-io/ups-shutdown:latest@sha256:173798d755ead2e0ddc9799d3e1130731a228a797390bb43a9f51f0cb8adcaab
           env:
             - name: UPS
               value: cyberpower1500@upsmonitor.igou.systems
