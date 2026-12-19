@@ -54,7 +54,8 @@ applications:
       path: clusters/ocp/kubeletconfig
 
   # Ordered power-loss shutdown: every node powers itself off after its delay
-  # on the CyberPower UPS, before TrueNAS. See clusters/ocp/ups-shutdown/.
+  # on battery (casval on the APC, the rest on the CyberPower), before
+  # TrueNAS. See clusters/ocp/ups-shutdown/.
   ups-shutdown:
     annotations:
       argocd.argoproj.io/compare-options: IgnoreExtraneous
