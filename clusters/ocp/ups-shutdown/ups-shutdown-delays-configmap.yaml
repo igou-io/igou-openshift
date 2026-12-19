@@ -4,8 +4,11 @@ metadata:
   name: ups-shutdown-delays
   namespace: ups-shutdown
 data:
-  # Seconds on battery before each node powers itself off; nodes not listed
-  # use DEFAULT_DELAY (30). All of these must be gone before the upsmonitor
-  # Pi sends TrueNAS its forced shutdown.
+  # "<node> <seconds> [<ups>]": seconds on battery before each node powers
+  # itself off, and the UPS that feeds it when that is not the DaemonSet's
+  # UPS. Nodes not listed use DEFAULT_DELAY (30) on the CyberPower. Every
+  # CyberPower node must be gone before the upsmonitor Pi sends TrueNAS its
+  # forced shutdown; casval is on the APC since 2026-12-19, so the Pi's
+  # sequencer no longer waits for it.
   delays: |
-    casval.igou.systems 15
+    casval.igou.systems 15 apc1500@upsmonitor.igou.systems
