@@ -3,3 +3,5 @@ kind: Kustomization
 resources:
   - set-max-pods-kubeletconfig.yaml
   - graceful-node-shutdown-kubeletconfig.yaml
+  - graceful-node-shutdown-kata-oc-kubeletconfig.yaml
+  - graceful-node-shutdown-casval-kubeletconfig.yaml

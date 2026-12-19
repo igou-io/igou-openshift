@@ -1,0 +1,13 @@
+apiVersion: machineconfiguration.openshift.io/v1
+kind: KubeletConfig
+metadata:
+  name: graceful-node-shutdown-casval
+spec:
+  # casval pool (casval); see graceful-node-shutdown-kubeletconfig.yaml.
+  machineConfigPoolSelector:
+    matchLabels:
+      pools.operator.machineconfiguration.openshift.io/casval: ""
+  kubeletConfig:
+    # Kept equal to graceful-node-shutdown-kubeletconfig.yaml.
+    shutdownGracePeriod: 60s
+    shutdownGracePeriodCriticalPods: 20s
