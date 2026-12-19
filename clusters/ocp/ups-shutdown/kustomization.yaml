@@ -1,0 +1,9 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+resources:
+  - ups-shutdown-namespace.yaml
+  - ups-shutdown-serviceaccount.yaml
+  - allow-privileged-to-ups-shutdown-sa-clusterrolebinding.yaml
+  - ups-shutdown-nut-externalsecret.yaml
+  - ups-shutdown-delays-configmap.yaml
+  - ups-shutdown-daemonset.yaml

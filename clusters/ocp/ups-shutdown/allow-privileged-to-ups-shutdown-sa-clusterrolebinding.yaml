@@ -1,0 +1,12 @@
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRoleBinding
+metadata:
+  name: allow-privileged-to-ups-shutdown-sa
+subjects:
+  - kind: ServiceAccount
+    name: ups-shutdown
+    namespace: ups-shutdown
+roleRef:
+  kind: ClusterRole
+  name: system:openshift:scc:privileged
+  apiGroup: rbac.authorization.k8s.io

@@ -1,0 +1,11 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: ups-shutdown-delays
+  namespace: ups-shutdown
+data:
+  # Seconds on battery before each node powers itself off; nodes not listed
+  # use DEFAULT_DELAY (30). All of these must be gone before the upsmonitor
+  # Pi sends TrueNAS its forced shutdown.
+  delays: |
+    casval.igou.systems 15
