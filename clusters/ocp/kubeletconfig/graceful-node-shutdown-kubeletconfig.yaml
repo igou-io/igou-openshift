@@ -3,9 +3,9 @@ kind: KubeletConfig
 metadata:
   name: graceful-node-shutdown
 spec:
-  # The worker pool's generated kubelet MachineConfig is also selected by the
-  # kata-oc and casval pools (both select role worker), so this covers
-  # truenas-w1, hpg5, p330 and casval.
+  # Worker pool only (truenas-w1). MCO renders a KubeletConfig only into the
+  # pools its selector matches, even for custom pools that select role
+  # worker, so kata-oc and casval have their own copies of this object.
   machineConfigPoolSelector:
     matchLabels:
       pools.operator.machineconfiguration.openshift.io/worker: ""
