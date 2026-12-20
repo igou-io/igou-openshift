@@ -1,0 +1,42 @@
+---
+# The harness's ServiceAccount may change exactly one thing on a namespace:
+# the site-kill label, and only to the value "true" or by removing it.
+# Every other label, every annotation (the casval node selector among them)
+# and the spec must be left as they are. Which namespaces it may touch at
+# all is set by ClusterRole aapfo-conductor-site-label.
+apiVersion: admissionregistration.k8s.io/v1
+kind: ValidatingAdmissionPolicy
+metadata:
+  name: aapfo-conductor-namespace-writes
+spec:
+  failurePolicy: Fail
+  matchConstraints:
+    resourceRules:
+      - apiGroups:
+          - ''
+        apiVersions:
+          - v1
+        operations:
+          - UPDATE
+        resources:
+          - namespaces
+  matchConditions:
+    - name: from-the-harness
+      expression: request.userInfo.username == 'system:serviceaccount:aapfo-conductor:aapfo-conductor'
+  validations:
+    - expression: >-
+        object.metadata.labels.all(k, k == 'aapfo.igou.systems/dead' ||
+        (k in oldObject.metadata.labels && oldObject.metadata.labels[k] == object.metadata.labels[k])) &&
+        oldObject.metadata.labels.all(k, k == 'aapfo.igou.systems/dead' || k in object.metadata.labels)
+      message: The harness may change only the label aapfo.igou.systems/dead on a namespace.
+    - expression: >-
+        !('aapfo.igou.systems/dead' in object.metadata.labels) ||
+        object.metadata.labels['aapfo.igou.systems/dead'] == 'true'
+      message: The label aapfo.igou.systems/dead may only be set to "true" or removed.
+    - expression: >-
+        (!has(object.metadata.annotations) && !has(oldObject.metadata.annotations)) ||
+        (has(object.metadata.annotations) && has(oldObject.metadata.annotations) &&
+        object.metadata.annotations == oldObject.metadata.annotations)
+      message: The harness may not change namespace annotations.
+    - expression: object.spec == oldObject.spec
+      message: The harness may not change a namespace's spec.

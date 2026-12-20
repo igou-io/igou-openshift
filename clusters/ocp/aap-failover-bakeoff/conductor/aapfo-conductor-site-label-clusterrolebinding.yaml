@@ -1,0 +1,15 @@
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRoleBinding
+metadata:
+  name: aapfo-conductor-site-label
+  labels:
+    aapfo.igou.systems/programme: bakeoff
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: ClusterRole
+  name: aapfo-conductor-site-label
+subjects:
+  - kind: ServiceAccount
+    name: aapfo-conductor
+    namespace: aapfo-conductor
