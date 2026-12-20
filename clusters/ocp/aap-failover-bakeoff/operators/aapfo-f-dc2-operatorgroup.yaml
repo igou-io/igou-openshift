@@ -1,0 +1,11 @@
+---
+apiVersion: operators.coreos.com/v1
+kind: OperatorGroup
+metadata:
+  name: aapfo-f-dc2
+  namespace: aapfo-f-dc2
+  annotations:
+    argocd.argoproj.io/sync-wave: '1'
+spec:
+  targetNamespaces:
+    - aapfo-f-dc2

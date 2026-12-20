@@ -1,0 +1,17 @@
+---
+apiVersion: operators.coreos.com/v1alpha1
+kind: Subscription
+metadata:
+  name: aapfo-b-dc1
+  namespace: aapfo-b-dc1
+  annotations:
+    argocd.argoproj.io/sync-wave: '1'
+spec:
+  channel: stable-2.7
+  # Pinned to production's build for the whole programme. Manual approval:
+  # approve the first InstallPlan (startingCSV) once and no later one.
+  installPlanApproval: Manual
+  name: ansible-automation-platform-operator
+  source: redhat-operators
+  sourceNamespace: openshift-marketplace
+  startingCSV: aap-operator.v2.7.0-0.1797550173
