@@ -147,7 +147,7 @@ helmCharts:
         enabled: true
         image:
           repository: itzg/mc-backup
-          tag: latest@sha256:212959681a7c28dc54dcf2ca7312605569869671e71900379ff1617a8fa6a5b7
+          tag: latest@sha256:2ab7e6fc9565ad99df4ab6fac512211188ac055c3d136c781ed30567b1e41ae6
           pullPolicy: IfNotPresent
         backupInterval: 6h
         rconRetries: -1
