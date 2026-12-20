@@ -259,7 +259,7 @@ spec:
         - name: tmp
           mountPath: /tmp
     - name: am-relay
-      image: ghcr.io/igou-io/igou-devenv:latest@sha256:8e021888cbc7314e992ce3161b79bb1f9507065038f74e0399006fdb55187316
+      image: ghcr.io/igou-io/igou-devenv:latest@sha256:f50172e36921037209cf33568caa900ab5572b65b595d3731db58562e7117c7b
       command:
         - python3
         - /opt/am-relay/relay.py
@@ -766,7 +766,7 @@ spec:
               - name: workspace
                 # :latest is digest-pinned (Renovate moves it); carries the
                 # coding-agent CLIs and ghapp >= 0.3.0 (GHAPP_BROKER_URL client).
-                image: ghcr.io/igou-io/igou-devenv:latest@sha256:8e021888cbc7314e992ce3161b79bb1f9507065038f74e0399006fdb55187316
+                image: ghcr.io/igou-io/igou-devenv:latest@sha256:f50172e36921037209cf33568caa900ab5572b65b595d3731db58562e7117c7b
                 command:
                   - sleep
                   - infinity
