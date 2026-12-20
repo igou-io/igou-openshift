@@ -8,6 +8,7 @@ resources:
   - aapfo-site-dead-adminnetworkpolicy.yaml
   - namespaces
   - operators
+  - conductor
   - allow-aapfo-instances-networkpolicy.yaml
   - aapfo-store-namespace.yaml
   - rustfs-credentials-externalsecret.yaml
