@@ -1,0 +1,34 @@
+---
+# Guard for the two labels the bake-off's cluster-scoped objects select on.
+# The dead label (site kill) is allowed only on the programme's site
+# namespaces; the programme label (storage quota, object store access) only
+# on aapfo-* namespaces. A mistyped label can then never cut off or cap a
+# namespace outside the programme.
+apiVersion: admissionregistration.k8s.io/v1
+kind: ValidatingAdmissionPolicy
+metadata:
+  name: aapfo-namespace-labels
+spec:
+  failurePolicy: Fail
+  matchConstraints:
+    resourceRules:
+      - apiGroups:
+          - ''
+        apiVersions:
+          - v1
+        operations:
+          - CREATE
+          - UPDATE
+        resources:
+          - namespaces
+  validations:
+    - expression: >-
+        !has(object.metadata.labels) ||
+        !('aapfo.igou.systems/dead' in object.metadata.labels) ||
+        object.metadata.name.matches('^aapfo-[a-f]-dc[12]$')
+      message: The label aapfo.igou.systems/dead is allowed only on namespaces aapfo-<a to f>-dc1 and -dc2.
+    - expression: >-
+        !has(object.metadata.labels) ||
+        !('aapfo.igou.systems/programme' in object.metadata.labels) ||
+        object.metadata.name.startsWith('aapfo-')
+      message: The label aapfo.igou.systems/programme is allowed only on aapfo-* namespaces.

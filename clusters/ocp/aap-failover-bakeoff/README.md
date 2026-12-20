@@ -14,6 +14,10 @@ Everything here is removed when the programme ends.
 | Object | Purpose |
 |---|---|
 | ClusterResourceQuota `aapfo-storage` | Storage budget across every namespace labelled `aapfo.igou.systems/programme: bakeoff`. Only the TrueNAS `fast` pool is allowed; the `ssd` classes, including the default class, are zero because production AAP's database is on that pool |
+| Namespaces in `namespaces/` | The fixed list: `aapfo-conductor` (harness and queue runner) and, for each of A to F, two sites `aapfo-<team>-dc1` and `-dc2` and a front door `aapfo-<team>-front`. All are pinned to casval by namespace node selector and default toleration. Nothing in the programme creates or deletes namespaces |
+| AdminNetworkPolicy `aapfo-site-dead` | Site kill. Dormant until a namespace carries the programme label and `aapfo.igou.systems/dead: 'true'`; then all traffic in, out and inside it is denied |
+| ValidatingAdmissionPolicy and binding `aapfo-namespace-labels` | Allows the `dead` label only on `aapfo-<a to f>-dc1` and `-dc2`, and the programme label only on `aapfo-*` namespaces, so a mistyped label cannot cut off or cap anything else |
+| NetworkPolicy `allow-aapfo-instances` in `cloudnative-pg` | Lets the CloudNativePG operator reach database instances in programme namespaces (its namespace is default-deny) |
 | Namespace `aapfo-store` | The programme's own object store |
 | Deployment, Service, PVC `rustfs` | RustFS on a 300Gi `freenas-nvmeof-fast-csi` volume, S3 API at `http://rustfs.aapfo-store.svc:9000`, console off. Nothing of the programme goes on the shared RustFS instances on TrueNAS |
 | ExternalSecret `rustfs-credentials` | Root keys from 1Password `lab_s3/rustfs-aapfo-admin` |

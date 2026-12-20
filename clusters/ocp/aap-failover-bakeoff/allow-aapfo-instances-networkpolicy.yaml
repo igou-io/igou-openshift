@@ -1,0 +1,21 @@
+---
+# The CloudNativePG operator polls each database instance on its status
+# port. Its namespace is default-deny, so the programme's namespaces need
+# their own egress rule.
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: allow-aapfo-instances
+  namespace: cloudnative-pg
+spec:
+  podSelector: {}
+  policyTypes:
+    - Egress
+  egress:
+    - to:
+        - namespaceSelector:
+            matchLabels:
+              aapfo.igou.systems/programme: bakeoff
+      ports:
+        - protocol: TCP
+          port: 8000

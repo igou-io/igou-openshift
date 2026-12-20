@@ -1,0 +1,36 @@
+---
+# Site kill for the AAP failover bake-off. Dormant until a namespace carries
+# both labels; then no packet enters or leaves it, including between its own
+# pods. The admission policy aapfo-namespace-labels allows the dead label
+# only on the programme's site namespaces.
+apiVersion: policy.networking.k8s.io/v1alpha1
+kind: AdminNetworkPolicy
+metadata:
+  name: aapfo-site-dead
+spec:
+  priority: 10
+  subject:
+    namespaces:
+      matchLabels:
+        aapfo.igou.systems/programme: bakeoff
+        aapfo.igou.systems/dead: 'true'
+  ingress:
+    - name: deny-all-namespaces
+      action: Deny
+      from:
+        - namespaces: {}
+  egress:
+    - name: deny-all-namespaces
+      action: Deny
+      to:
+        - namespaces: {}
+    - name: deny-all-networks
+      action: Deny
+      to:
+        - networks:
+            - 0.0.0.0/0
+            - ::/0
+    - name: deny-nodes
+      action: Deny
+      to:
+        - nodes: {}
