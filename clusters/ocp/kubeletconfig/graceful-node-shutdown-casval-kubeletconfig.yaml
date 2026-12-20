@@ -8,6 +8,12 @@ spec:
     matchLabels:
       pools.operator.machineconfiguration.openshift.io/casval: ""
   kubeletConfig:
+    # A KubeletConfig renders the pool's whole kubelet config, so every casval
+    # setting lives in this one object (as set-max-pods does for master).
+    # 500 pods for the AAP failover bake-off: about 50 pods per AAP
+    # environment, several two-site teams at once. The node's /23 pod subnet
+    # holds about 510 addresses, so do not go higher.
+    maxPods: 500
     # Kept equal to graceful-node-shutdown-kubeletconfig.yaml.
     shutdownGracePeriod: 60s
     shutdownGracePeriodCriticalPods: 20s
