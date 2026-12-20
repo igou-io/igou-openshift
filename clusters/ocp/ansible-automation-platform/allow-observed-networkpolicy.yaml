@@ -33,6 +33,10 @@ spec:
           protocol: TCP
         - port: 8080
           protocol: TCP
+        # automation hub: hub web (nginx) -> aap-hub-content-svc:24816 intra-ns.
+        # Hand-modeled from the operator-created Service when hub was enabled.
+        - port: 24816
+          protocol: TCP
     # host-network sources (router Routes, kubelet probes, host-network
     # scrapes/webhooks). Under OVN-Kubernetes these SNAT to the node's host
     # network, which ipBlock 10.10.9.0/24 does NOT match (proven by the
@@ -95,6 +99,10 @@ spec:
         - port: 8052
           protocol: TCP
         - port: 8080
+          protocol: TCP
+        # automation hub: hub web (nginx) -> aap-hub-content-svc:24816 intra-ns.
+        # Hand-modeled from the operator-created Service when hub was enabled.
+        - port: 24816
           protocol: TCP
     # kube-apiserver (observed egress to the kubernetes.default endpoint)
     - to:
