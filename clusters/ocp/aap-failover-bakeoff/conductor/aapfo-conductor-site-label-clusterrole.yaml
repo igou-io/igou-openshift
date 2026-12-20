@@ -1,0 +1,31 @@
+---
+# Lets the harness set and clear the site-kill label on the twelve site
+# namespaces. RBAC cannot narrow a patch to one label, so the admission
+# policy aapfo-conductor-namespace-writes does that part.
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRole
+metadata:
+  name: aapfo-conductor-site-label
+  labels:
+    aapfo.igou.systems/programme: bakeoff
+rules:
+  - apiGroups:
+      - ''
+    resources:
+      - namespaces
+    resourceNames:
+      - aapfo-a-dc1
+      - aapfo-a-dc2
+      - aapfo-b-dc1
+      - aapfo-b-dc2
+      - aapfo-c-dc1
+      - aapfo-c-dc2
+      - aapfo-d-dc1
+      - aapfo-d-dc2
+      - aapfo-e-dc1
+      - aapfo-e-dc2
+      - aapfo-f-dc1
+      - aapfo-f-dc2
+    verbs:
+      - get
+      - patch

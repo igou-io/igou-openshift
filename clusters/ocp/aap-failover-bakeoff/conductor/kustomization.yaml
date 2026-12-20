@@ -6,3 +6,7 @@ resources:
   - aapfo-conductor-cluster-read-clusterrole.yaml
   - aapfo-conductor-cluster-read-clusterrolebinding.yaml
   - aapfo-conductor-monitoring-view-clusterrolebinding.yaml
+  - aapfo-conductor-site-label-clusterrole.yaml
+  - aapfo-conductor-site-label-clusterrolebinding.yaml
+  - aapfo-conductor-namespace-writes-validatingadmissionpolicy.yaml
+  - aapfo-conductor-namespace-writes-validatingadmissionpolicybinding.yaml
