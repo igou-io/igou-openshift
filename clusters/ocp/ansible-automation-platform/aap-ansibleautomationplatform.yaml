@@ -38,24 +38,25 @@ spec:
     web_readiness_initial_delay: 20
     web_readiness_timeout: 5
     web_readiness_failure_threshold: 3
+  # Single-replica automation hub. File storage is RWX NFS so the api,
+  # content and worker pods can land on any node (an RWO volume would pin
+  # them all to one node). Red Hat remotes (rh-certified, validated) and their
+  # console.redhat.com token are config-as-code in igou-inventory
+  # group_vars/aap/hub.yml.
   hub:
-    disabled: true
-    # file_storage_storage_class: freenas-nvmeof-ssd-csi
-    # file_storage_access_mode: ReadWriteOnce
-    # storage_type: file
-    # redis_storage_class: freenas-nvmeof-ssd-csi
-    # api:
-    #   replicas: 1
-    # content:
-    #   replicas: 1
-    # redis:
-    #   replicas: 1
-    # resource_manager:
-    #   replicas: 1
-    # web:
-    #   replicas: 1
-    # worker:
-    #   replicas: 1
+    disabled: false
+    storage_type: file
+    file_storage_storage_class: freenas-nfs-ssd-csi
+    file_storage_access_mode: ReadWriteMany
+    file_storage_size: 100Gi
+    api:
+      replicas: 1
+    content:
+      replicas: 1
+    web:
+      replicas: 1
+    worker:
+      replicas: 1
   eda:
     disabled: false
   # Ansible MCP server (GA since the 2026-06-03 AAP 2.6 patch; in 2.7):
