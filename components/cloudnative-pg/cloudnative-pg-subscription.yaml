@@ -6,7 +6,12 @@ metadata:
   name: cloudnative-pg
 spec:
   channel: stable-v1
-  installPlanApproval: Automatic
+  # Manual until 2027-01-31 for the AAP failover bake-off: its test platforms
+  # share these cluster-wide custom resource definitions and are pinned to this
+  # build. Approve an InstallPlan by hand if a fix is needed sooner; set back to
+  # Automatic when the programme ends.
+  # igou-docs: ansible-aap/AAP Failover Architecture Bake-off - Programme Plan.md
+  installPlanApproval: Manual
   name: cloudnative-pg
   source: certified-operators
   sourceNamespace: openshift-marketplace
