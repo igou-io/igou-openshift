@@ -28,14 +28,30 @@ Operational procedures live in [the storage runbook](https://github.com/igou-io/
 
 ## NVMe host identities
 
-The three NVMe-oF releases mount separate node-local directories
-(`/var/lib/democratic-csi/nvmeof-fast`, `nvmeof-ssd`, and `nvmeof-cold`) at the
-driver container's `/etc/nvme`. `DirectoryOrCreate` hides the image's baked-in
-`hostnqn` and `hostid`; the pinned driver generates missing files on first
-startup and reuses them afterward. The directories persist across pod restarts
-and node reboots. Each node and pool has its own identity, and separate pool
-directories avoid concurrent initialization by three plugins on a new node.
-Do not copy these directories into another node's provisioning image.
+The three NVMe-oF releases mount one node-local directory,
+`/var/lib/democratic-csi/nvmeof-ssd`, at the driver container's `/etc/nvme`.
+`DirectoryOrCreate` hides the image's baked-in `hostnqn` and `hostid`; the
+pinned driver generates missing files on first startup and reuses them
+afterward. The directory persists across pod restarts and node reboots. Each
+node has one identity for all three pools. Do not copy the directory into
+another node's provisioning image.
+
+The directory is shared because a node must present one `hostnqn` with one
+`hostid`. The driver writes `nvme gen-hostnqn` output, which is derived from
+the board UUID and so is the same in every directory on a node, and a random
+`hostid`. With one directory per pool (the first form of this fix) the pools
+got the same `hostnqn` and different `hostid` values, and the kernel refused
+every pool after the first: `nvme_fabrics: found same hostnqn ... but
+different hostid`, seen by the driver as `unable to attach any nvme devices`.
+casval hit this on 2026-12-20. The path keeps the ssd release's name because
+on casval that directory already held the identity of the live connections,
+so no file had to be moved. Unused `nvmeof-fast` and `nvmeof-cold` directories
+may remain on casval.
+
+On a newly joined node the three plugins can start together and each write
+the files. The last write wins, and `nvme connect` reads the files on every
+call, so the plugins still agree; check the pair once after the first volume
+is mounted.
 
 This fixes the shared-image identity in
 [issue #404](https://github.com/igou-io/igou-openshift/issues/404), also tracked by
@@ -53,7 +69,7 @@ generated files on subsequent restarts. Future NVMe plugin updates also require
 manual pod replacement while this strategy is configured.
 
 After reconnecting volumes, verify distinct `hostnqn` and `hostid` values across
-nodes, agreement between each plugin's files and its active TrueNAS connections,
-and healthy consumers. Check iSCSI initiator uniqueness before closing #404.
+nodes, the same pair in all three plugins of a node, agreement between those
+files and the node's active TrueNAS connections, and healthy consumers. Check iSCSI initiator uniqueness before closing #404.
 The full rollout and verification procedure is in the storage runbook linked
 above. This is separate from the existing `ctrl-loss-tmo=-1` reconnect mitigation.

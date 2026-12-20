@@ -300,7 +300,12 @@ helmCharts:
       driver:
         # Hide the image's shared host identity behind node-local persistent files.
         nvmeDirMountEnabled: true
-        nvmeDirHostPath: /var/lib/democratic-csi/nvmeof-fast
+        # One NVMe host identity per node, shared by the fast, ssd and cold
+        # releases: the kernel refuses a connection that repeats a hostnqn
+        # with a different hostid. The path keeps the ssd release's name
+        # because that directory holds the identity of casval's live
+        # connections. See README.md, "NVMe host identities".
+        nvmeDirHostPath: /var/lib/democratic-csi/nvmeof-ssd
         nvmeDirHostPathType: DirectoryOrCreate
     csiDriver:
       name: "org.democratic-csi.nvmeof-fast"
@@ -351,6 +356,7 @@ helmCharts:
     node:
       driver:
         nvmeDirMountEnabled: true
+        # Shared with the fast and cold releases; see the fast release above.
         nvmeDirHostPath: /var/lib/democratic-csi/nvmeof-ssd
         nvmeDirHostPathType: DirectoryOrCreate
     csiDriver:
@@ -426,7 +432,12 @@ helmCharts:
     node:
       driver:
         nvmeDirMountEnabled: true
-        nvmeDirHostPath: /var/lib/democratic-csi/nvmeof-cold
+        # One NVMe host identity per node, shared by the fast, ssd and cold
+        # releases: the kernel refuses a connection that repeats a hostnqn
+        # with a different hostid. The path keeps the ssd release's name
+        # because that directory holds the identity of casval's live
+        # connections. See README.md, "NVMe host identities".
+        nvmeDirHostPath: /var/lib/democratic-csi/nvmeof-ssd
         nvmeDirHostPathType: DirectoryOrCreate
     csiDriver:
       name: "org.democratic-csi.nvmeof-cold"
