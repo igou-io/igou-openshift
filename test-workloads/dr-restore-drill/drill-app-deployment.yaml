@@ -19,7 +19,7 @@ spec:
       containers:
         - name: app
           # renovate: datasource=docker depName=registry.access.redhat.com/ubi9/python-312
-          image: registry.access.redhat.com/ubi9/python-312:latest@sha256:2efa5e6b314025805f2add5ec53922f98872dfa545d5ec330d3e86dd52df63c2
+          image: registry.access.redhat.com/ubi9/python-312:latest@sha256:2555bda33c1cc13eeaa909bb4433909dd28d4ea6b9011775ac93a1c4784c0c4c
           command:
             - python3
             - -m
