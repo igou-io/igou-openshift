@@ -1,0 +1,14 @@
+---
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: aapfo-e-front
+  annotations:
+    openshift.io/display-name: AAP failover bake-off E front door
+    openshift.io/node-selector: node-role.kubernetes.io/burst=
+    scheduler.alpha.kubernetes.io/defaultTolerations: '[{"key":"workload","operator":"Equal","value":"burst","effect":"NoSchedule"}]'
+    argocd.argoproj.io/sync-wave: '0'
+  labels:
+    aapfo.igou.systems/programme: bakeoff
+    aapfo.igou.systems/role: front
+    aapfo.igou.systems/team: e
