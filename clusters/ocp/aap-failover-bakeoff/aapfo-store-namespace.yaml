@@ -1,0 +1,10 @@
+---
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: aapfo-store
+  annotations:
+    openshift.io/display-name: AAP failover bake-off object store
+    argocd.argoproj.io/sync-wave: '0'
+  labels:
+    aapfo.igou.systems/programme: bakeoff

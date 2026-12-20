@@ -449,6 +449,19 @@ applications:
     source:
       path: clusters/ocp/cloudnative-pg
 
+  # AAP failover bake-off (time-limited test programme): storage quota for
+  # the aapfo-* namespaces and the programme's own RustFS. Needs ESO (0)
+  # and the democratic-csi drivers (7). Remove at programme end; see
+  # clusters/ocp/aap-failover-bakeoff/README.md.
+  aap-failover-bakeoff:
+    annotations:
+      argocd.argoproj.io/compare-options: IgnoreExtraneous
+      argocd.argoproj.io/sync-wave: '20'
+    destination:
+      namespace: aapfo-store
+    source:
+      path: clusters/ocp/aap-failover-bakeoff
+
   # Container/operator-based hermes (kubernetes terminal backend, Kata
   # sessions). Production since the 2026-08-14 cutover; the hermes VM
   # (applications/hermes-agent) was retired 2026-08-24.
