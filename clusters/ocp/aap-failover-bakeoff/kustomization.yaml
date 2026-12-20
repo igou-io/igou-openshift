@@ -7,6 +7,7 @@ resources:
   - aapfo-namespace-labels-validatingadmissionpolicybinding.yaml
   - aapfo-site-dead-adminnetworkpolicy.yaml
   - namespaces
+  - operators
   - allow-aapfo-instances-networkpolicy.yaml
   - aapfo-store-namespace.yaml
   - rustfs-credentials-externalsecret.yaml
