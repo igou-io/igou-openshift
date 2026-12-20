@@ -169,7 +169,7 @@ spec:
   # hermes-dashboard.service used; scrypt BasicAuth comes from hermes-env.
   sidecars:
     - name: dashboard
-      image: ghcr.io/igou-io/hermes-agent-k8s@sha256:da9697d009a3f612ec1e15dbce4c18c7af73cdf3f248d8ff92864546ed607b43
+      image: ghcr.io/igou-io/hermes-agent-k8s@sha256:3bfe2f25e2123d8ac2e6cf12300b34a2cf8c27e21ef2b451c03f71cd6eb1df8f
       imagePullPolicy: IfNotPresent
       args:
         - dashboard
