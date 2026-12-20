@@ -1,0 +1,22 @@
+---
+# Only the programme's own namespaces reach the object store. RustFS needs
+# no egress: it is a single standalone server.
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: allow-programme-to-rustfs
+  namespace: aapfo-store
+spec:
+  podSelector:
+    matchLabels:
+      app.kubernetes.io/name: rustfs
+  policyTypes:
+    - Ingress
+  ingress:
+    - from:
+        - namespaceSelector:
+            matchLabels:
+              aapfo.igou.systems/programme: bakeoff
+      ports:
+        - protocol: TCP
+          port: 9000

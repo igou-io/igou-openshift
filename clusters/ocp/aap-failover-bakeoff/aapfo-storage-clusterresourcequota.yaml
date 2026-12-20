@@ -1,0 +1,25 @@
+---
+# Storage budget for every namespace of the AAP failover bake-off (label
+# aapfo.igou.systems/programme=bakeoff). Volumes are allowed only on the
+# TrueNAS fast pool; the ssd pool holds production AAP's database, so its
+# classes (including the default) are set to zero. The fast pool had
+# 1,747 GiB free on 2026-12-20; the two caps add up to 1,650Gi.
+apiVersion: quota.openshift.io/v1
+kind: ClusterResourceQuota
+metadata:
+  name: aapfo-storage
+spec:
+  selector:
+    labels:
+      matchLabels:
+        aapfo.igou.systems/programme: bakeoff
+  quota:
+    hard:
+      freenas-nvmeof-fast-csi.storageclass.storage.k8s.io/requests.storage: 1450Gi
+      freenas-nfs-fast-csi.storageclass.storage.k8s.io/requests.storage: 200Gi
+      freenas-iscsi-fast-csi.storageclass.storage.k8s.io/requests.storage: '0'
+      freenas-nvmeof-ssd-csi.storageclass.storage.k8s.io/requests.storage: '0'
+      freenas-nvmeof-ssd-csi-velero.storageclass.storage.k8s.io/requests.storage: '0'
+      freenas-nfs-ssd-csi.storageclass.storage.k8s.io/requests.storage: '0'
+      freenas-nfs-ssd-csi-velero.storageclass.storage.k8s.io/requests.storage: '0'
+      freenas-iscsi-ssd-csi.storageclass.storage.k8s.io/requests.storage: '0'
