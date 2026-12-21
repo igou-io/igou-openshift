@@ -8,6 +8,8 @@ resources:
   - aapfo-namespace-labels-validatingadmissionpolicybinding.yaml
   - aapfo-deny-external-secrets-validatingadmissionpolicy.yaml
   - aapfo-deny-external-secrets-validatingadmissionpolicybinding.yaml
+  - aapfo-olm-freeze-validatingadmissionpolicy.yaml
+  - aapfo-olm-freeze-validatingadmissionpolicybinding.yaml
   - aapfo-site-dead-adminnetworkpolicy.yaml
   - namespaces
   - operators
