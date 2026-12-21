@@ -1,0 +1,22 @@
+---
+# A team builder's rights in each of its team's three namespaces: everything
+# ClusterRole edit holds (AAP and CloudNativePG resources, workloads, Secrets,
+# claims, Routes, KubeVirt virtual machines and DataVolumes) plus Roles and
+# RoleBindings for in-site automation. Not ClusterRole admin: bound in a
+# namespace, admin also allows deleting the namespace through the project
+# API. The rules are filled in by the cluster's aggregation controller (Argo
+# CD ignores aggregated rules here). External Secrets and OLM writes that
+# edit carries are refused by the admission policies aapfo-deny-external-secrets
+# and aapfo-olm-freeze.
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRole
+metadata:
+  name: aapfo-builder
+  labels:
+    aapfo.igou.systems/programme: bakeoff
+aggregationRule:
+  clusterRoleSelectors:
+    - matchLabels:
+        rbac.authorization.k8s.io/aggregate-to-edit: 'true'
+    - matchLabels:
+        aapfo.igou.systems/aggregate-to-builder: 'true'
