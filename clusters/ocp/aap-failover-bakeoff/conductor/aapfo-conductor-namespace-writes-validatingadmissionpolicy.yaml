@@ -1,9 +1,10 @@
 ---
 # The harness's ServiceAccount may change exactly one thing on a namespace:
 # the site-kill label, and only to the value "true" or by removing it.
-# Every other label, every annotation (the casval node selector among them)
-# and the spec must be left as they are. Which namespaces it may touch at
-# all is set by ClusterRole aapfo-conductor-site-label.
+# Every other label, every annotation (the casval node selector among them),
+# the spec, the owner references and the finalizers must be left as they
+# are. Which namespaces it may touch at all is set by ClusterRole
+# aapfo-conductor-site-label.
 apiVersion: admissionregistration.k8s.io/v1
 kind: ValidatingAdmissionPolicy
 metadata:
@@ -40,3 +41,16 @@ spec:
       message: The harness may not change namespace annotations.
     - expression: object.spec == oldObject.spec
       message: The harness may not change a namespace's spec.
+    # An owner reference to an object that does not exist lets the garbage
+    # collector delete the namespace and every volume in it; a finalizer
+    # keeps it from being deleted at programme end.
+    - expression: >-
+        has(object.metadata.ownerReferences) == has(oldObject.metadata.ownerReferences) &&
+        (!has(object.metadata.ownerReferences) ||
+        object.metadata.ownerReferences == oldObject.metadata.ownerReferences)
+      message: The harness may not change a namespace's owner references.
+    - expression: >-
+        has(object.metadata.finalizers) == has(oldObject.metadata.finalizers) &&
+        (!has(object.metadata.finalizers) ||
+        object.metadata.finalizers == oldObject.metadata.finalizers)
+      message: The harness may not change a namespace's finalizers.
