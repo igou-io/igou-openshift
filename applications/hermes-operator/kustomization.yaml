@@ -10,9 +10,15 @@ kind: Kustomization
 #
 # No top-level `namespace:` — the SCC is cluster-scoped and kustomize would
 # stamp a namespace onto it. Requires --enable-helm (build and pipe).
+
+# Chart vendored from the v0.1.20 tag of github.com/stubbi/hermes-operator
+# (renamed from paperclipinc): the oci://ghcr.io/paperclipinc/charts package
+# started returning 403 on 2026-12-21 and the new ghcr namespace lacks 0.1.20.
+# Named `chart/` because `make clean` and .gitignore treat `charts/` as caches.
+helmGlobals:
+  chartHome: chart
 helmCharts:
   - name: hermes-operator
-    repo: oci://ghcr.io/paperclipinc/charts
     version: 0.1.20
     releaseName: hermes-operator
     namespace: hermes-operator

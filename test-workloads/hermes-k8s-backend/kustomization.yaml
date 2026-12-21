@@ -8,14 +8,17 @@ kind: Kustomization
 # information for that CRD-backed kind and treats it as namespaced.
 
 # The hermes-operator is a dependency of this workload, not something to
-# `helm install` by hand. kustomize inflates the OCI chart in place, so the
+# `helm install` by hand. kustomize inflates the vendored chart in place, so the
 # whole thing is one `kustomize build`.
 #
 # Requires --enable-helm (see README): `oc apply -k` does NOT pass it, so
 # build and pipe rather than applying the directory directly.
+# Copy of the chart vendored under applications/hermes-operator (see there);
+# kustomize load restrictions forbid sharing it across directories.
+helmGlobals:
+  chartHome: chart
 helmCharts:
   - name: hermes-operator
-    repo: oci://ghcr.io/paperclipinc/charts
     version: 0.1.20
     releaseName: hermes-operator
     namespace: hermes-operator
