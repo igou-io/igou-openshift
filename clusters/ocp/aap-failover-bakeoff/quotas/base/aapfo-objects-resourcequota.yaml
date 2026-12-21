@@ -1,0 +1,41 @@
+---
+# Object counts for one programme namespace: a brake on a runaway loop (a
+# script creating claims, snapshots, pods or 1 MiB ConfigMaps without end),
+# which would load the TrueNAS API, casval or etcd that production shares.
+# Counts only: no CPU, memory or ephemeral-storage keys, because those would
+# require every pod to declare requests and limits and so change what the
+# programme measures. Every value is far above honest use; the highest per
+# namespace seen from 2026-12-01 to 2026-12-21 (programme and restore scale
+# study, kube-state-metrics) is in each comment. The same values go into all
+# twenty namespaces through the overlays beside this directory.
+apiVersion: v1
+kind: ResourceQuota
+metadata:
+  name: aapfo-objects
+  labels:
+    aapfo.igou.systems/programme: bakeoff
+spec:
+  hard:
+    # Peak 46 (aap-scale-hubbk), 30 in aapfo-f-dc2. Below casval's limit of
+    # 500, so one namespace cannot take the whole node.
+    pods: '200'
+    # Peak 7 (aap-scale-large).
+    count/jobs.batch: '100'
+    # Peak 58 (aap-scale-medium), 52 in aapfo-f-dc2.
+    secrets: '300'
+    # Peak 66 (aapfo-conductor), 22 in a site.
+    configmaps: '300'
+    # Peak 11 (aap-scale-fifty), 10 in aapfo-f-dc2.
+    persistentvolumeclaims: '60'
+    # None yet; golden resets from snapshots need about one per volume and set.
+    count/volumesnapshots.snapshot.storage.k8s.io: '200'
+    # None yet; team D's virtual machines, one or two disks each.
+    count/datavolumes.cdi.kubevirt.io: '60'
+    # Peak 20 (aap-scale-large).
+    services: '100'
+    # None in any programme namespace: no address on a MetalLB pool or a
+    # node port for programme workloads.
+    services.loadbalancers: '0'
+    services.nodeports: '0'
+    # Two today; every route is served by the router production shares.
+    count/routes.route.openshift.io: '50'

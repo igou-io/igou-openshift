@@ -1,0 +1,25 @@
+---
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+# One overlay per programme namespace; the values are in base/.
+resources:
+  - aapfo-conductor
+  - aapfo-store
+  - aapfo-a-dc1
+  - aapfo-a-dc2
+  - aapfo-a-front
+  - aapfo-b-dc1
+  - aapfo-b-dc2
+  - aapfo-b-front
+  - aapfo-c-dc1
+  - aapfo-c-dc2
+  - aapfo-c-front
+  - aapfo-d-dc1
+  - aapfo-d-dc2
+  - aapfo-d-front
+  - aapfo-e-dc1
+  - aapfo-e-dc2
+  - aapfo-e-front
+  - aapfo-f-dc1
+  - aapfo-f-dc2
+  - aapfo-f-front

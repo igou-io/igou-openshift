@@ -2,8 +2,13 @@
 # Storage budget for every namespace of the AAP failover bake-off (label
 # aapfo.igou.systems/programme=bakeoff). Volumes are allowed only on the
 # TrueNAS fast pool; the ssd pool holds production AAP's database, so its
-# classes (including the default) are set to zero. The fast pool had
-# 1,747 GiB free on 2026-12-20; the two caps add up to 1,650Gi.
+# classes (including the default) are set to zero. Every other class on the
+# cluster is zero too: the cold pool holds the golden store, and the lvms
+# classes are node disks (lvms-casval is the node every programme pod runs
+# on). A quota limits only the classes it names, so a class added to the
+# cluster later is unlimited until it is listed here. Claims with class ""
+# (the golden store's static volumes) are outside this quota. The fast pool
+# had 1,747 GiB free on 2026-12-20; the two caps add up to 1,650Gi.
 apiVersion: quota.openshift.io/v1
 kind: ClusterResourceQuota
 metadata:
@@ -23,3 +28,9 @@ spec:
       freenas-nfs-ssd-csi.storageclass.storage.k8s.io/requests.storage: '0'
       freenas-nfs-ssd-csi-velero.storageclass.storage.k8s.io/requests.storage: '0'
       freenas-iscsi-ssd-csi.storageclass.storage.k8s.io/requests.storage: '0'
+      freenas-iscsi-cold-csi.storageclass.storage.k8s.io/requests.storage: '0'
+      freenas-nfs-cold-csi.storageclass.storage.k8s.io/requests.storage: '0'
+      freenas-nvmeof-cold-csi.storageclass.storage.k8s.io/requests.storage: '0'
+      lvms-casval.storageclass.storage.k8s.io/requests.storage: '0'
+      lvms-lvm-local-storage.storageclass.storage.k8s.io/requests.storage: '0'
+      lvms-lvm-local-storage-immediate.storageclass.storage.k8s.io/requests.storage: '0'
