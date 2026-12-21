@@ -1,0 +1,20 @@
+---
+# APME Simple topology: engine, gateway and RHDH Local UI in one pod, with
+# operator-managed Postgres on the default StorageClass. The UI uses guest
+# sign-in, so anyone who can reach the Route can use the instance.
+apiVersion: apme.ansible.com/v1alpha1
+kind: Apme
+metadata:
+  name: apme
+  annotations:
+    argocd.argoproj.io/sync-options: SkipDryRunOnMissingResource=true
+spec:
+  # APME calendar release; selects quay.io/ansible/apme-*:<version>.
+  version: "2026.12.2"
+  replicas: 1
+  exposure:
+    uiBaseURL: https://apme.apps.ocp.igou.systems
+    route:
+      enabled: true
+  abbenay:
+    enabled: false
