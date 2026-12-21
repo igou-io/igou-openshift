@@ -9,6 +9,7 @@ resources:
   - namespaces
   - operators
   - conductor
+  - golden
   - allow-aapfo-instances-networkpolicy.yaml
   - aapfo-store-namespace.yaml
   - rustfs-credentials-externalsecret.yaml
