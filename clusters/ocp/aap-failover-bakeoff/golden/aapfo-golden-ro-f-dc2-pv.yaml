@@ -1,0 +1,27 @@
+---
+# Read-only view of the whole golden store (PVC golden in aap-scale-shared) for the
+# golden image builds in aapfo-f-dc2: the scale study's images and the new set.
+apiVersion: v1
+kind: PersistentVolume
+metadata:
+  name: aapfo-golden-ro-f-dc2
+  labels:
+    aapfo.igou.systems/part: golden-store
+spec:
+  capacity:
+    storage: 600Gi
+  accessModes:
+    - ReadOnlyMany
+  persistentVolumeReclaimPolicy: Retain
+  storageClassName: ""
+  mountOptions:
+    - nfsvers=4
+    - noatime
+    - ro
+  nfs:
+    server: truenas.igou.systems
+    path: /mnt/cold/k8s/vols/pvc-b3c34c2a-0108-480d-ad1f-5ab7e2dd8dbc
+    readOnly: true
+  claimRef:
+    namespace: aapfo-f-dc2
+    name: golden-ro

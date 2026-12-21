@@ -1,0 +1,41 @@
+---
+# Runs once: creates the new set's directory on the golden store. An NFS mount of a
+# subdirectory fails while the directory is missing, and only a pod on PVC golden,
+# which is in aap-scale-shared, can create it. Existing content is not touched.
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: aapfo-golden-15-file-mkdir
+  namespace: aap-scale-shared
+  labels:
+    aapfo.igou.systems/part: golden-store
+spec:
+  backoffLimit: 2
+  activeDeadlineSeconds: 600
+  template:
+    metadata:
+      labels:
+        aapfo.igou.systems/part: golden-store
+    spec:
+      restartPolicy: Never
+      containers:
+        - name: mkdir
+          image: registry.redhat.io/openshift4/ose-cli:latest@sha256:ef83967297f619f45075e7fd1428a1eb981622a6c174c46fb53b158ed24bed85
+          command:
+            - /bin/bash
+            - -euc
+            - mkdir -p -m 1777 /golden/15-file && ls -ld /golden/15-file
+          resources:
+            requests:
+              cpu: 10m
+              memory: 32Mi
+            limits:
+              cpu: 100m
+              memory: 128Mi
+          volumeMounts:
+            - name: golden
+              mountPath: /golden
+      volumes:
+        - name: golden
+          persistentVolumeClaim:
+            claimName: golden

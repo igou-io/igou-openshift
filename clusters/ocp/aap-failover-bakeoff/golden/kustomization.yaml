@@ -1,0 +1,9 @@
+---
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+resources:
+  - aapfo-golden-15-file-mkdir-job.yaml
+  - aapfo-golden-ro-f-dc2-pv.yaml
+  - aapfo-golden-15-file-f-dc2-pv.yaml
+  - golden-ro-pvc.yaml
+  - golden-15-file-pvc.yaml

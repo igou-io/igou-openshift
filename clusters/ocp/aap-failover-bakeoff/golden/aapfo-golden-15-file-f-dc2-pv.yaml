@@ -1,0 +1,25 @@
+---
+# The only writable view: the new set's directory on the golden store. The scale
+# study's images sit outside this mount, so a save cannot write over them.
+apiVersion: v1
+kind: PersistentVolume
+metadata:
+  name: aapfo-golden-15-file-f-dc2
+  labels:
+    aapfo.igou.systems/part: golden-store
+spec:
+  capacity:
+    storage: 600Gi
+  accessModes:
+    - ReadWriteMany
+  persistentVolumeReclaimPolicy: Retain
+  storageClassName: ""
+  mountOptions:
+    - nfsvers=4
+    - noatime
+  nfs:
+    server: truenas.igou.systems
+    path: /mnt/cold/k8s/vols/pvc-b3c34c2a-0108-480d-ad1f-5ab7e2dd8dbc/15-file
+  claimRef:
+    namespace: aapfo-f-dc2
+    name: golden-15-file

@@ -1,0 +1,17 @@
+---
+# Bound statically (class ""), so the per-class aapfo-storage quota does not count it.
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: golden-15-file
+  namespace: aapfo-f-dc2
+  labels:
+    aapfo.igou.systems/part: golden-store
+spec:
+  accessModes:
+    - ReadWriteMany
+  storageClassName: ""
+  volumeName: aapfo-golden-15-file-f-dc2
+  resources:
+    requests:
+      storage: 600Gi
