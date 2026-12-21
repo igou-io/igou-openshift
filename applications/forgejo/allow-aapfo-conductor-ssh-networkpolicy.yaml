@@ -1,0 +1,25 @@
+---
+# The AAP failover bake-off's queue runner (namespace aapfo-conductor) pushes
+# its run ledger to the programme repository with an SSH deploy key. Deploy
+# keys work over SSH only, so the runner needs the SSH port of the Forgejo
+# pod (service forgejo-ssh:22, container port 2222). Remove at programme end.
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: allow-aapfo-conductor-ssh
+  namespace: forgejo
+spec:
+  podSelector:
+    matchLabels:
+      app.kubernetes.io/instance: forgejo
+      app.kubernetes.io/name: forgejo
+  policyTypes:
+    - Ingress
+  ingress:
+    - from:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: aapfo-conductor
+      ports:
+        - port: 2222
+          protocol: TCP

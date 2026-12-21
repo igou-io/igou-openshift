@@ -4,6 +4,7 @@ namespace: forgejo
 resources:
   - default-deny-networkpolicy.yaml
   - allow-observed-networkpolicy.yaml
+  - allow-aapfo-conductor-ssh-networkpolicy.yaml
   - forgejo-namespace.yaml
   - forgejo-pg-cluster.yaml
   - forgejo-pg-backup-objectstore.yaml
