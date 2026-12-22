@@ -1,6 +1,8 @@
 ---
 # Read-only facts the harness records with every run: node state and capacity,
-# volumes, and the storage classes in use. No write verbs.
+# volumes, the storage classes in use, and the platform pins checked before
+# every run (harness H03: the *.ansible.com CRD specs and the installedCSV of
+# the AAP Subscriptions). No write verbs.
 apiVersion: rbac.authorization.k8s.io/v1
 kind: ClusterRole
 metadata:
@@ -28,6 +30,20 @@ rules:
       - snapshot.storage.k8s.io
     resources:
       - volumesnapshotclasses
+    verbs:
+      - get
+      - list
+  - apiGroups:
+      - apiextensions.k8s.io
+    resources:
+      - customresourcedefinitions
+    verbs:
+      - get
+      - list
+  - apiGroups:
+      - operators.coreos.com
+    resources:
+      - subscriptions
     verbs:
       - get
       - list
