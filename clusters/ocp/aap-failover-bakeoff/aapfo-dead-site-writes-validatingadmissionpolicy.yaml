@@ -10,8 +10,9 @@
 # account's edit binding back during the hold. Reads cannot be refused by
 # admission: the harness empties the team runner's binding at the kill.
 # Proposal harness-g2 75d8ddd cluster-proposed/site-admission.yaml, changed:
-# cluster-scoped kinds are left out (a namespace selector does not filter
-# them, so the proposal refused every cluster-scoped write on the cluster),
+# cluster-scoped kinds are left out by the rule's scope and again by the
+# namespaced-only condition (a namespace selector does not filter them, so
+# the proposal refused every cluster-scoped write on the cluster),
 # the resource list (the API refuses '*' next to '*/*'), and Argo CD, OLM
 # and administrators exempt.
 apiVersion: admissionregistration.k8s.io/v1
@@ -36,6 +37,9 @@ spec:
         # Every resource and every subresource ('*/*' covers both).
         resources:
           - '*/*'
+        # Cluster-scoped writes (nodes, volumes, Namespaces, reviews) never
+        # reach this policy (platform re-check N1).
+        scope: Namespaced
     excludeResourceRules:
       - apiGroups:
           - ''
