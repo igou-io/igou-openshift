@@ -1,0 +1,93 @@
+---
+# Makes rule 7 of Role aapfo-a-automation (create Jobs) a boundary (team A's
+# proposal, design/design.md 2.3, team-a-operator-backup 773f318). A Job
+# created or changed by A's in-site account runs as that account, mounts
+# only the site key and the seven database Secrets, takes Secret
+# environment only from the site key, and projects no Secret or token.
+# Changed from the proposal: init containers are checked as well as
+# containers (the proposal left them open), the deprecated serviceAccount
+# field must agree, CSI volumes are refused (the shared-resource driver
+# mounts shared Secrets), and a CronJob patch by the account (rule 8) may
+# not change the job template, which would otherwise start Jobs as any
+# account through the CronJob controller.
+apiVersion: admissionregistration.k8s.io/v1
+kind: ValidatingAdmissionPolicy
+metadata:
+  name: aapfo-a-automation-jobs
+  labels:
+    aapfo.igou.systems/programme: bakeoff
+    aapfo.igou.systems/team: a
+spec:
+  failurePolicy: Fail
+  matchConstraints:
+    resourceRules:
+      - apiGroups:
+          - batch
+        apiVersions:
+          - v1
+        operations:
+          - CREATE
+          - UPDATE
+        resources:
+          - jobs
+      - apiGroups:
+          - batch
+        apiVersions:
+          - v1
+        operations:
+          - UPDATE
+        resources:
+          - cronjobs
+  matchConditions:
+    - name: team-a-automation-only
+      expression: >-
+        request.userInfo.username in [
+        'system:serviceaccount:aapfo-a-dc1:aapfo-a-automation',
+        'system:serviceaccount:aapfo-a-dc2:aapfo-a-automation']
+  variables:
+    - name: isJob
+      expression: request.resource.resource == 'jobs'
+    - name: pod
+      expression: object.spec.template.spec
+    - name: containers
+      expression: >-
+        variables.pod.containers +
+        (has(variables.pod.initContainers) ? variables.pod.initContainers : [])
+  validations:
+    - expression: >-
+        variables.isJob ||
+        (has(object.spec.jobTemplate) && object.spec.jobTemplate == oldObject.spec.jobTemplate)
+      message: aapfo-a-automation may not change a CronJob's job template
+    - expression: >-
+        !variables.isJob ||
+        (has(variables.pod.serviceAccountName) &&
+        variables.pod.serviceAccountName == 'aapfo-a-automation' &&
+        (!has(variables.pod.serviceAccount) || variables.pod.serviceAccount == 'aapfo-a-automation'))
+      message: Jobs of aapfo-a-automation must run as aapfo-a-automation
+    - expression: >-
+        !variables.isJob || !has(variables.pod.volumes) ||
+        variables.pod.volumes.all(v, !has(v.csi) &&
+        (!has(v.secret) || v.secret.secretName in [
+        'aapfo-a-site-key',
+        'aap-gateway-db',
+        'aap-controller-db',
+        'aap-hub-db',
+        'aap-eda-db',
+        'aap-eda-event-stream-db',
+        'aap-metrics-db',
+        'aap-metrics-controller-readonly']))
+      message: Only the site key and the database Secrets may be mounted, and no CSI volume
+    - expression: >-
+        !variables.isJob || !has(variables.pod.volumes) ||
+        variables.pod.volumes.all(v, !has(v.projected) ||
+        v.projected.sources.all(s, !has(s.secret) && !has(s.serviceAccountToken)))
+      message: No projected Secrets or extra tokens
+    - expression: >-
+        !variables.isJob ||
+        variables.containers.all(c,
+        (!has(c.envFrom) || c.envFrom.all(e, !has(e.secretRef) ||
+        e.secretRef.name == 'aapfo-a-site-key')) &&
+        (!has(c.env) || c.env.all(e, !has(e.valueFrom) ||
+        !has(e.valueFrom.secretKeyRef) ||
+        e.valueFrom.secretKeyRef.name == 'aapfo-a-site-key')))
+      message: Secret environment only from the site key

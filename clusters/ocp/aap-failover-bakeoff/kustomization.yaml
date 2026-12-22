@@ -33,6 +33,7 @@ resources:
   - operators
   - conductor
   - builders
+  - teams
   - golden
   - allow-aapfo-instances-networkpolicy.yaml
   - aapfo-store-namespace.yaml
