@@ -1,0 +1,16 @@
+---
+apiVersion: admissionregistration.k8s.io/v1
+kind: ValidatingAdmissionPolicyBinding
+metadata:
+  name: aapfo-dead-site-writes
+  labels:
+    aapfo.igou.systems/programme: bakeoff
+spec:
+  policyName: aapfo-dead-site-writes
+  validationActions:
+    - Deny
+  matchResources:
+    namespaceSelector:
+      matchLabels:
+        aapfo.igou.systems/programme: bakeoff
+        aapfo.igou.systems/dead: 'true'

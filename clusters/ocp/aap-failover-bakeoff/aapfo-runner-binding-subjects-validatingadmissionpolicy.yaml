@@ -1,0 +1,40 @@
+---
+# A RoleBinding named aapfo-runner-* in a team namespace names only that
+# team's runner (harness H20): the harness empties the binding at a site kill
+# and puts the runner back at the return, and may patch it, but cannot add
+# itself or anyone else. Applies to every identity. Proposal harness-g2
+# 75d8ddd site-admission.yaml, changed: the team is read from the
+# namespace's team label instead of a list of names and a split of the name.
+apiVersion: admissionregistration.k8s.io/v1
+kind: ValidatingAdmissionPolicy
+metadata:
+  name: aapfo-runner-binding-subjects
+  labels:
+    aapfo.igou.systems/programme: bakeoff
+spec:
+  failurePolicy: Fail
+  matchConstraints:
+    resourceRules:
+      - apiGroups:
+          - rbac.authorization.k8s.io
+        apiVersions:
+          - v1
+        operations:
+          - CREATE
+          - UPDATE
+        resources:
+          - rolebindings
+  matchConditions:
+    - name: runner-bindings-only
+      expression: object.metadata.name.startsWith('aapfo-runner-')
+  variables:
+    - name: runner
+      expression: >-
+        'aapfo-runner-' + namespaceObject.metadata.labels['aapfo.igou.systems/team']
+  validations:
+    - expression: >-
+        !has(object.subjects) || object.subjects.all(s, s.kind == 'ServiceAccount' &&
+        has(s.namespace) && s.namespace == 'aapfo-conductor' && s.name == variables.runner)
+      messageExpression: >-
+        'binding ' + object.metadata.name + ' in ' + request.namespace +
+        ' may name only aapfo-conductor/' + variables.runner

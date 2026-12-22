@@ -11,6 +11,12 @@ resources:
   - aapfo-olm-freeze-validatingadmissionpolicy.yaml
   - aapfo-olm-freeze-validatingadmissionpolicybinding.yaml
   - aapfo-site-dead-adminnetworkpolicy.yaml
+  - aapfo-dead-site-writes-validatingadmissionpolicy.yaml
+  - aapfo-dead-site-writes-validatingadmissionpolicybinding.yaml
+  - aapfo-service-account-tokens-validatingadmissionpolicy.yaml
+  - aapfo-service-account-tokens-validatingadmissionpolicybinding.yaml
+  - aapfo-runner-binding-subjects-validatingadmissionpolicy.yaml
+  - aapfo-runner-binding-subjects-validatingadmissionpolicybinding.yaml
   - namespaces
   - operators
   - conductor
