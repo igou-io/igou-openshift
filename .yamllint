@@ -7,6 +7,9 @@ ignore:
   # in-tree local chart (singular `chart/` so make clean spares it; kustomize
   # load restrictions keep it out of .helm/charts)
   - components/devspaces/chart/*/templates/
+  # vendored upstream chart source (hermes-operator v0.1.20), kept verbatim
+  - applications/hermes-operator/chart/*/templates/
+  - test-workloads/hermes-k8s-backend/chart/*/templates/
   # sed-templated installer manifests with @@SENTINEL@@ placeholders (not valid YAML)
   - test-workloads/windows-vms/examples/
 
