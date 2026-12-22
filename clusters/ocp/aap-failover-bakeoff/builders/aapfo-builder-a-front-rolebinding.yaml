@@ -1,16 +1,21 @@
 ---
+# Front door: read only (lead decision L2; the harness switches the front
+# door, teams do not change it). roleRef cannot change in place, so Argo CD
+# deletes and re-creates this binding when it was synced with aapfo-builder.
 apiVersion: rbac.authorization.k8s.io/v1
 kind: RoleBinding
 metadata:
   name: aapfo-builder-a-front
   namespace: aapfo-a-front
+  annotations:
+    argocd.argoproj.io/sync-options: Force=true,Replace=true
   labels:
     aapfo.igou.systems/programme: bakeoff
     aapfo.igou.systems/team: a
 roleRef:
   apiGroup: rbac.authorization.k8s.io
   kind: ClusterRole
-  name: aapfo-builder
+  name: view
 subjects:
   - kind: ServiceAccount
     name: aapfo-builder-a
