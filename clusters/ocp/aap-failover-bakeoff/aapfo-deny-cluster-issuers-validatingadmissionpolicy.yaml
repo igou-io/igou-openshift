@@ -25,6 +25,20 @@ spec:
         resources:
           - certificates
           - certificaterequests
+      # An Order names its issuer too and is worked by cert-manager without a
+      # CertificateRequest or its approval (platform re-check N3). cert-manager
+      # is not exempt, so even a Certificate from Argo CD on a ClusterIssuer
+      # stops at its Order.
+      - apiGroups:
+          - acme.cert-manager.io
+        apiVersions:
+          - '*'
+        operations:
+          - CREATE
+          - UPDATE
+        resources:
+          - orders
+          - challenges
   matchConditions:
     - name: not-argo-cd
       expression: >-
