@@ -1,0 +1,51 @@
+---
+# In programme namespaces a RoleBinding names only ServiceAccounts of its
+# own namespace. Without it a builder (which may write RoleBindings for
+# in-site automation) could grant its rights to system:unauthenticated, to
+# every ServiceAccount of the cluster, or to the harness. Bindings named
+# aapfo-runner-* are left to aapfo-runner-binding-subjects. Exempt: Argo CD,
+# OLM, kube-system and openshift-infra controllers, and identities allowed
+# to delete this policy's binding (cluster administrators, who apply the
+# harness's bindings for aapfo-conductor accounts). The AAP operators,
+# CloudNativePG and OpenShift Pipelines bind accounts of the same namespace
+# and pass. failurePolicy Ignore: an error must not stop those operators.
+apiVersion: admissionregistration.k8s.io/v1
+kind: ValidatingAdmissionPolicy
+metadata:
+  name: aapfo-rolebinding-subjects
+  labels:
+    aapfo.igou.systems/programme: bakeoff
+spec:
+  failurePolicy: Ignore
+  matchConstraints:
+    resourceRules:
+      - apiGroups:
+          - rbac.authorization.k8s.io
+        apiVersions:
+          - v1
+        operations:
+          - CREATE
+          - UPDATE
+        resources:
+          - rolebindings
+  matchConditions:
+    - name: not-a-runner-binding
+      expression: "!object.metadata.name.startsWith('aapfo-runner-')"
+    - name: not-a-platform-controller
+      expression: >-
+        !(request.userInfo.username in [
+        'system:serviceaccount:openshift-gitops:openshift-gitops-argocd-application-controller',
+        'system:serviceaccount:openshift-operator-lifecycle-manager:olm-operator-serviceaccount']) &&
+        !request.userInfo.username.startsWith('system:serviceaccount:kube-system:') &&
+        !request.userInfo.username.startsWith('system:serviceaccount:openshift-infra:')
+    - name: cannot-remove-this-policy
+      expression: >-
+        !authorizer.group('admissionregistration.k8s.io').resource('validatingadmissionpolicybindings')
+        .name('aapfo-rolebinding-subjects').check('delete').allowed()
+  validations:
+    - expression: >-
+        !has(object.subjects) || object.subjects.all(s, s.kind == 'ServiceAccount' &&
+        (!has(s.namespace) || s.namespace == '' || s.namespace == request.namespace))
+      messageExpression: >-
+        'RoleBinding ' + object.metadata.name + ' in ' + request.namespace +
+        ' may name only ServiceAccounts of that namespace'

@@ -17,6 +17,10 @@ resources:
   - aapfo-service-account-tokens-validatingadmissionpolicybinding.yaml
   - aapfo-runner-binding-subjects-validatingadmissionpolicy.yaml
   - aapfo-runner-binding-subjects-validatingadmissionpolicybinding.yaml
+  - aapfo-rolebinding-subjects-validatingadmissionpolicy.yaml
+  - aapfo-rolebinding-subjects-validatingadmissionpolicybinding.yaml
+  - aapfo-pod-service-accounts-validatingadmissionpolicy.yaml
+  - aapfo-pod-service-accounts-validatingadmissionpolicybinding.yaml
   - namespaces
   - operators
   - conductor
