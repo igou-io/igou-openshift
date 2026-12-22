@@ -21,6 +21,14 @@ resources:
   - aapfo-rolebinding-subjects-validatingadmissionpolicybinding.yaml
   - aapfo-pod-service-accounts-validatingadmissionpolicy.yaml
   - aapfo-pod-service-accounts-validatingadmissionpolicybinding.yaml
+  - aapfo-deny-cluster-issuers-validatingadmissionpolicy.yaml
+  - aapfo-deny-cluster-issuers-validatingadmissionpolicybinding.yaml
+  - aapfo-team-a-adminnetworkpolicy.yaml
+  - aapfo-team-b-adminnetworkpolicy.yaml
+  - aapfo-team-c-adminnetworkpolicy.yaml
+  - aapfo-team-d-adminnetworkpolicy.yaml
+  - aapfo-team-e-adminnetworkpolicy.yaml
+  - aapfo-team-f-adminnetworkpolicy.yaml
   - namespaces
   - operators
   - conductor

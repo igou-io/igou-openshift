@@ -1,0 +1,41 @@
+---
+# Team D's namespaces (both sites and the front door) take no traffic from
+# another team's namespaces and send none to production AAP (review 2 S11).
+# The harness (aapfo-conductor), the object store and the platform have no
+# team label and are not affected; inside the team, NetworkPolicies decide.
+# Below aapfo-site-dead (priority 10). One priority per team: OVN-Kubernetes
+# supports one AdminNetworkPolicy per priority.
+apiVersion: policy.networking.k8s.io/v1alpha1
+kind: AdminNetworkPolicy
+metadata:
+  name: aapfo-team-d
+spec:
+  priority: 24
+  subject:
+    namespaces:
+      matchLabels:
+        aapfo.igou.systems/programme: bakeoff
+        aapfo.igou.systems/team: d
+  ingress:
+    - name: deny-other-teams
+      action: Deny
+      from:
+        - namespaces:
+            matchExpressions:
+              - key: aapfo.igou.systems/programme
+                operator: In
+                values:
+                  - bakeoff
+              - key: aapfo.igou.systems/team
+                operator: Exists
+              - key: aapfo.igou.systems/team
+                operator: NotIn
+                values:
+                  - d
+  egress:
+    - name: deny-production-aap
+      action: Deny
+      to:
+        - namespaces:
+            matchLabels:
+              kubernetes.io/metadata.name: ansible-automation-platform
