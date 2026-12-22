@@ -1,7 +1,9 @@
 {
   "$schema": "https://docs.renovatebot.com/renovate-schema.json",
   "ignorePaths": [
-    "/charts/ocp-base-config/"
+    "/charts/ocp-base-config/",
+    "applications/hermes-operator/chart/**",
+    "test-workloads/hermes-k8s-backend/chart/**"
   ],
   "extends": [
     "github>igou-io/igou-devenv//renovate-base.json",
