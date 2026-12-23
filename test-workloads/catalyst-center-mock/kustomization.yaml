@@ -1,0 +1,13 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+namespace: catalyst-center-mock
+resources:
+  - catalyst-center-mock-namespace.yaml
+  - catalyst-center-mock-deployment.yaml
+  - catalyst-center-mock-route.yaml
+  - catalyst-center-mock-service.yaml
+configMapGenerator:
+  - name: catalyst-center-mock
+    files:
+      - files/nginx.conf
+      - files/network-device.json

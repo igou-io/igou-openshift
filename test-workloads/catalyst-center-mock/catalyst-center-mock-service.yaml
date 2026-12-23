@@ -1,0 +1,11 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: catalyst-center-mock
+spec:
+  selector:
+    app: catalyst-center-mock
+  ports:
+    - name: http
+      port: 80
+      targetPort: http

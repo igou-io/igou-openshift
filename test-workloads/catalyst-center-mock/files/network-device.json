@@ -1,0 +1,59 @@
+{
+  "response": [
+    {
+      "id": "00000000-0000-4000-8000-000000000001",
+      "managementIpAddress": "10.10.20.11",
+      "hostname": "edge-sw-1",
+      "serialNumber": "FDO1234A1AA",
+      "macAddress": "02:00:00:00:00:01",
+      "role": "ACCESS",
+      "family": "Switches and Hubs"
+    },
+    {
+      "id": "00000000-0000-4000-8000-000000000002",
+      "managementIpAddress": "10.10.20.12",
+      "hostname": "edge-stack-1",
+      "serialNumber": "FDO1234A1BC, FDO1234A1BD",
+      "macAddress": "02:00:00:00:00:02",
+      "role": "ACCESS",
+      "family": "Switches and Hubs"
+    },
+    {
+      "id": "00000000-0000-4000-8000-000000000003",
+      "managementIpAddress": "10.10.20.13",
+      "hostname": "core-sw-1",
+      "serialNumber": "FDO1234A1CD",
+      "macAddress": "02:00:00:00:00:03",
+      "role": "CORE",
+      "family": "Switches and Hubs"
+    },
+    {
+      "id": "00000000-0000-4000-8000-000000000004",
+      "managementIpAddress": "10.10.20.14",
+      "hostname": "dist-sw-1",
+      "serialNumber": "FDO1234A1EF",
+      "macAddress": "02:00:00:00:00:04",
+      "role": "DISTRIBUTION",
+      "family": "Switches and Hubs"
+    },
+    {
+      "id": "00000000-0000-4000-8000-000000000005",
+      "managementIpAddress": "10.10.20.15",
+      "hostname": "border-rtr-1",
+      "serialNumber": "FDO1234A1FA",
+      "macAddress": "02:00:00:00:00:05",
+      "role": "BORDER ROUTER",
+      "family": "Routers"
+    },
+    {
+      "id": "00000000-0000-4000-8000-000000000006",
+      "managementIpAddress": "10.10.20.16",
+      "hostname": "unknown-sw-1",
+      "serialNumber": "FDO1234A1FB",
+      "macAddress": "02:00:00:00:00:06",
+      "role": "UNKNOWN",
+      "family": "Switches and Hubs"
+    }
+  ],
+  "version": "1.0"
+}
