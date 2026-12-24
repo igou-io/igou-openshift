@@ -18,7 +18,6 @@ data:
         - david-igou/hermes_github_app_plugin
         - david-igou/ansible-collection-armbian
         - david-igou/ansible-collection-devhost
-        - david-igou/ansible-collection-linux_baseline
         - david-igou/ansible-collection-molecule_provisioners
         - david-igou/ansible-collection-routeros_configuration
         - david-igou/ansible-collection-rustfs
