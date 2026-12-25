@@ -14,8 +14,11 @@ spec:
     url: blackbox-exporter.blackbox-exporter.svc:9115
   targets:
     staticConfig:
-      static:
-      - http://10.10.60.22/logon.htm
+      # Paused 2026-12-25 to test whether this probe causes the PDU management
+      # card to restart itself every 23-62 h. If APCPDUManagementRestarted stays
+      # quiet for a week, the probe is the likely cause; otherwise restore it:
+      #   - http://10.10.60.22/logon.htm
+      static: []
       labels:
         tier: standard
         category: power
