@@ -1,0 +1,30 @@
+---
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+resources:
+  - aapfo-builder-clusterrole.yaml
+  - aapfo-builder-rbac-clusterrole.yaml
+  - aapfo-builder-a-serviceaccount.yaml
+  - aapfo-builder-a-dc1-rolebinding.yaml
+  - aapfo-builder-a-dc2-rolebinding.yaml
+  - aapfo-builder-a-front-rolebinding.yaml
+  - aapfo-builder-b-serviceaccount.yaml
+  - aapfo-builder-b-dc1-rolebinding.yaml
+  - aapfo-builder-b-dc2-rolebinding.yaml
+  - aapfo-builder-b-front-rolebinding.yaml
+  - aapfo-builder-c-serviceaccount.yaml
+  - aapfo-builder-c-dc1-rolebinding.yaml
+  - aapfo-builder-c-dc2-rolebinding.yaml
+  - aapfo-builder-c-front-rolebinding.yaml
+  - aapfo-builder-d-serviceaccount.yaml
+  - aapfo-builder-d-dc1-rolebinding.yaml
+  - aapfo-builder-d-dc2-rolebinding.yaml
+  - aapfo-builder-d-front-rolebinding.yaml
+  - aapfo-builder-e-serviceaccount.yaml
+  - aapfo-builder-e-dc1-rolebinding.yaml
+  - aapfo-builder-e-dc2-rolebinding.yaml
+  - aapfo-builder-e-front-rolebinding.yaml
+  - aapfo-builder-f-serviceaccount.yaml
+  - aapfo-builder-f-dc1-rolebinding.yaml
+  - aapfo-builder-f-dc2-rolebinding.yaml
+  - aapfo-builder-f-front-rolebinding.yaml

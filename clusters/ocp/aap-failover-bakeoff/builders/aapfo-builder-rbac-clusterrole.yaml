@@ -1,0 +1,24 @@
+---
+# Roles and RoleBindings, aggregated into aapfo-builder. Escalation checks
+# still apply: a builder can grant only what it holds in that namespace.
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRole
+metadata:
+  name: aapfo-builder-rbac
+  labels:
+    aapfo.igou.systems/programme: bakeoff
+    aapfo.igou.systems/aggregate-to-builder: 'true'
+rules:
+  - apiGroups:
+      - rbac.authorization.k8s.io
+    resources:
+      - roles
+      - rolebindings
+    verbs:
+      - get
+      - list
+      - watch
+      - create
+      - update
+      - patch
+      - delete

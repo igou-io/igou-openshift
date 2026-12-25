@@ -1,0 +1,17 @@
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: aapfo-builder-a-dc2
+  namespace: aapfo-a-dc2
+  labels:
+    aapfo.igou.systems/programme: bakeoff
+    aapfo.igou.systems/team: a
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: ClusterRole
+  name: aapfo-builder
+subjects:
+  - kind: ServiceAccount
+    name: aapfo-builder-a
+    namespace: aapfo-conductor
