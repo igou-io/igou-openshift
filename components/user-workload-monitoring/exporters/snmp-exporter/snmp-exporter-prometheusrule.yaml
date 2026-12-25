@@ -22,6 +22,18 @@ spec:
               snmp-exporter could not scrape the APC PDU at {{ $labels.instance }}
               for 5 minutes. Check the PDU NMC, VLAN60 reachability, and the
               SNMP community.
+        - alert: APCPDUManagementRestarted
+          # sysUpTime is in hundredths of a second. Do not use resets() here: it
+          # returns nothing for this series when queried through Thanos.
+          expr: sysUpTime{category="power"} / 100 < 3600
+          labels:
+            severity: warning
+          annotations:
+            summary: APC PDU management card restarted ({{ $labels.instance }})
+            description: >-
+              The management card of PDU {{ $labels.instance }} restarted within
+              the last hour. Outlet power is normally unaffected. If nobody reset
+              it and there was no power cut, the card restarted on its own.
         - alert: APCPDULoadNearOverload
           expr: rPDULoadStatusLoadState{rPDULoadStatusLoadState="phaseLoadNearOverload"} == 1
           for: 5m
