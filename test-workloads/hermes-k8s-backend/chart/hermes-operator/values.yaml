@@ -1,0 +1,49 @@
+image:
+  repository: ghcr.io/paperclipinc/hermes-operator
+  # Leave empty to track the chart's appVersion. The release workflow publishes
+  # v-prefixed image tags, so _helpers.tpl falls back to "v<appVersion>".
+  # Pinning a bare version here yields an unpullable reference (see #113).
+  tag: ""
+  pullPolicy: IfNotPresent
+logLevel: info
+createRBAC: true
+watchNamespaces: []
+metrics:
+  secure: true
+resources:
+  requests:
+    cpu: 100m
+    memory: 128Mi
+  limits:
+    cpu: 500m
+    memory: 256Mi
+webhook:
+  enabled: true
+  port: 9443
+  certManager:
+    enabled: true
+    issuerKind: Issuer
+    issuerName: hermes-operator-selfsigned
+  caBundle: ''
+  servingCertSecretName: hermes-operator-webhook-server-cert
+# NOTE: there is deliberately no agentImage default here. The agent image is
+# chosen per-instance via HermesInstance.spec.image, and the CRD requires an
+# explicit tag or digest (pinning a floating tag can silently pull a broken
+# upstream build). A chart-level default was vestigial — nothing rendered it —
+# and advertised an unpublished tag. See #113.
+honchoImage:
+  repository: ghcr.io/plastic-labs/honcho
+  tag: 0.1.0
+gatewayEgressEndpoints:
+  telegram:
+    - api.telegram.org
+  discord:
+    - discord.com
+    - gateway.discord.gg
+  slack:
+    - slack.com
+    - wss-primary.slack.com
+  whatsapp:
+    - graph.facebook.com
+  signal:
+    - chat.signal.org

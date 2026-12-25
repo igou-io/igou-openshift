@@ -7,6 +7,7 @@ resources:
   - redhat-lab-ssh-networkpolicy.yaml
   - codex-desktop-ssh-networkpolicy.yaml
   - macos-ssh-networkpolicy.yaml
+  - devenv-ssh-networkpolicy.yaml
   - macbook-air-ssh-service.yaml
   - macbook-neo-ssh-service.yaml
   - ../../../components/ansible-automation-platform
