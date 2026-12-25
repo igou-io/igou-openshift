@@ -10,9 +10,17 @@ kind: Kustomization
 #
 # No top-level `namespace:` — the SCC is cluster-scoped and kustomize would
 # stamp a namespace onto it. Requires --enable-helm (build and pipe).
+#
+# The chart is vendored in chart/ (unchanged source of stubbi/hermes-operator
+# tag v0.1.20, commit 4c726ae): the upstream org paperclipinc is gone and
+# oci://ghcr.io/paperclipinc/charts answers 403. Singular `chart/` because
+# `make clean` deletes `charts/` dirs, and kustomize load restrictions forbid
+# a shared copy under ../../.helm/charts.
+helmGlobals:
+  chartHome: chart
+
 helmCharts:
   - name: hermes-operator
-    repo: oci://ghcr.io/paperclipinc/charts
     version: 0.1.20
     releaseName: hermes-operator
     namespace: hermes-operator

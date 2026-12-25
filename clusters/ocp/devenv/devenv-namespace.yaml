@@ -1,0 +1,9 @@
+---
+# T3 Code VMs. igou-ansible playbooks/devenv/provision-vm.yml creates the VMs;
+# their home volumes live here so a VM rebuild keeps them.
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: devenv
+  annotations:
+    argocd.argoproj.io/sync-wave: '-4'

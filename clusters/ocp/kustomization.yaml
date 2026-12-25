@@ -5,6 +5,7 @@ components:
   - ../../groups/all
 
 resources:
+  - devenv
   - openshell-namespace.yaml
 
 helmGlobals:
