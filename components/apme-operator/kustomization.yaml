@@ -1,0 +1,13 @@
+# APME operator (github.com/ansible/apme-operator) from its release manifest:
+# Namespace apme-operator-system, the Apme CRD, RBAC and the controller.
+# Upstream's preferred install path; it publishes OLM catalogs too, but only
+# on ghcr without an OperatorHub entry, so the pinned manifest stays simpler.
+#
+# To bump: change the release tag in the URL and the image tag/digest below.
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+resources:
+  - https://github.com/ansible/apme-operator/releases/download/v0.1.6/install.yaml
+images:
+  - name: ghcr.io/ansible/apme-operator
+    newTag: 0.1.6@sha256:11ee206d1cbdfa2047d5209240d11ec4b105568c201009728fd5513f6ed0418a

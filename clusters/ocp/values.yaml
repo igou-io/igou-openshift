@@ -312,6 +312,15 @@ applications:
     source:
       path: components/agent-sandbox-operator
 
+  apme-operator:
+    annotations:
+      argocd.argoproj.io/compare-options: IgnoreExtraneous
+      argocd.argoproj.io/sync-wave: '10'
+    destination:
+      namespace: apme-operator-system
+    source:
+      path: components/apme-operator
+
   # Assisted-installer only (InfraEnv/AgentClusterInstall) for disposable
   # Molecule clusters. HyperShift stays off; see the component README.
   multicluster-engine:
@@ -745,6 +754,17 @@ applications:
       argocd.argoproj.io/sync-wave: '20'
     source:
       path: applications/it-tools
+
+  # APME (Ansible content scanner); Apme CR reconciled by apme-operator.
+  apme:
+    project: cluster-apps
+    annotations:
+      argocd.argoproj.io/compare-options: IgnoreExtraneous
+      argocd.argoproj.io/sync-wave: '20'
+    destination:
+      namespace: apme
+    source:
+      path: applications/apme
 
   # Static wet/dry curing calculator served by nginx from a ConfigMap.
   cure-calculator:
