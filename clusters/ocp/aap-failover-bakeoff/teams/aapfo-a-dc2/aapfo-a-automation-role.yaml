@@ -1,0 +1,208 @@
+---
+# Team A's in-site automation (lead decisions L16, L39): the Role of team A's
+# design (design/design.md 2.3, repository team-a-operator-backup 773f318),
+# rule by rule, taken unchanged. Rule 14's Secret names are candidates, to
+# be re-submitted after A's test T4. Rule 7 (Jobs) is held to A's own
+# account and Secrets by policy aapfo-a-automation-jobs; rule 8 (CronJob
+# patch) may not change the job template.
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  name: aapfo-a-automation
+  namespace: aapfo-a-dc2
+  labels:
+    aapfo.igou.systems/programme: bakeoff
+    aapfo.igou.systems/team: a
+rules:
+  # 1. Platform: idle (patrol), delete (delete-then-restore)
+  - apiGroups:
+      - aap.ansible.com
+    resources:
+      - ansibleautomationplatforms
+    resourceNames:
+      - aap
+    verbs:
+      - get
+      - patch
+      - delete
+  # 1b. Platform: list and watch (cannot be limited by resourceNames)
+  - apiGroups:
+      - aap.ansible.com
+    resources:
+      - ansibleautomationplatforms
+    verbs:
+      - list
+      - watch
+  # 2. Platform backups
+  - apiGroups:
+      - aap.ansible.com
+    resources:
+      - ansibleautomationplatformbackups
+    verbs:
+      - create
+      - get
+      - list
+      - watch
+      - delete
+  # 3. Platform restores
+  - apiGroups:
+      - aap.ansible.com
+    resources:
+      - ansibleautomationplatformrestores
+    verbs:
+      - create
+      - get
+      - list
+      - watch
+      - delete
+  # 4a. Controller backups and restores, controller objects
+  - apiGroups:
+      - automationcontroller.ansible.com
+    resources:
+      - automationcontrollerbackups
+    verbs:
+      - get
+      - list
+      - watch
+  - apiGroups:
+      - automationcontroller.ansible.com
+    resources:
+      - automationcontrollerrestores
+      - automationcontrollers
+    verbs:
+      - get
+      - list
+      - watch
+      - delete
+  # 4b. Hub backups and restores, hub objects
+  - apiGroups:
+      - automationhub.ansible.com
+    resources:
+      - automationhubbackups
+    verbs:
+      - get
+      - list
+      - watch
+  - apiGroups:
+      - automationhub.ansible.com
+    resources:
+      - automationhubrestores
+      - automationhubs
+    verbs:
+      - get
+      - list
+      - watch
+      - delete
+  # 4c. EDA backups and restores, EDA objects
+  - apiGroups:
+      - eda.ansible.com
+    resources:
+      - edabackups
+    verbs:
+      - get
+      - list
+      - watch
+  - apiGroups:
+      - eda.ansible.com
+    resources:
+      - edarestores
+      - edas
+    verbs:
+      - get
+      - list
+      - watch
+      - delete
+  # 7. Jobs: ship, landing, checks, hub emptying; watch the operator's copy Jobs
+  - apiGroups:
+      - batch
+    resources:
+      - jobs
+    verbs:
+      - create
+      - get
+      - list
+      - watch
+      - delete
+  # 8. Patrol suspends the local cycles
+  - apiGroups:
+      - batch
+    resources:
+      - cronjobs
+    resourceNames:
+      - aapfo-a-backup
+      - aapfo-a-standby-refresh
+    verbs:
+      - get
+      - patch
+  # 9, 10. Waits and the restore watchdog
+  - apiGroups:
+      - ""
+    resources:
+      - pods
+    verbs:
+      - get
+      - list
+      - watch
+  - apiGroups:
+      - ""
+    resources:
+      - pods/log
+    verbs:
+      - get
+  # 11. SQL fallback of delete-then-restore only (design 3.4 step 7)
+  - apiGroups:
+      - ""
+    resources:
+      - pods/exec
+    resourceNames:
+      - aap-db-1
+    verbs:
+      - create
+  # 12. State, lock (patrol reads, refresh and cycle write)
+  - apiGroups:
+      - ""
+    resources:
+      - configmaps
+    resourceNames:
+      - aapfo-a-last-backup
+      - aapfo-a-standby
+    verbs:
+      - get
+      - update
+      - patch
+  # 14. Secrets the deployment creates, deleted before a restore over the
+  # name (Administer p147). Harness-staged Secrets are excluded. Candidate
+  # names; fixed from the pinned build in T4.
+  - apiGroups:
+      - ""
+    resources:
+      - secrets
+    resourceNames:
+      - aap-admin-password
+      - aap-controller-admin-password
+      - aap-controller-broadcast-websocket
+      - aap-controller-receptor-ca
+      - aap-controller-receptor-work-signing
+      - aap-controller-app-credentials
+      - aap-hub-admin-password
+      - aap-eda-admin-password
+    verbs:
+      - delete
+  # 15. Restore parameters, fence annotation removal at failback
+  - apiGroups:
+      - postgresql.cnpg.io
+    resources:
+      - clusters
+    resourceNames:
+      - aap-db
+    verbs:
+      - get
+      - patch
+  # 16. Claim checks
+  - apiGroups:
+      - ""
+    resources:
+      - persistentvolumeclaims
+    verbs:
+      - get
+      - list

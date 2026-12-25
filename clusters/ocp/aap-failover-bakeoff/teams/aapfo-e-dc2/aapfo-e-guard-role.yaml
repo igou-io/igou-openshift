@@ -1,0 +1,42 @@
+---
+# Team E's standing guard in site dc2 (requests H4, lead decisions L16, L39;
+# design/design.md 3.5, repository team-e-pitr e34ce96): it fences Cluster
+# aap-db, idles AnsibleAutomationPlatform aap and suspends ScheduledBackup
+# aap-db-base when the marker names the other site. Changed from the
+# proposal: each rule is limited to the one object the design names.
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  name: aapfo-e-guard
+  namespace: aapfo-e-dc2
+  labels:
+    aapfo.igou.systems/programme: bakeoff
+    aapfo.igou.systems/team: e
+rules:
+  - apiGroups:
+      - postgresql.cnpg.io
+    resources:
+      - clusters
+    resourceNames:
+      - aap-db
+    verbs:
+      - get
+      - patch
+  - apiGroups:
+      - postgresql.cnpg.io
+    resources:
+      - scheduledbackups
+    resourceNames:
+      - aap-db-base
+    verbs:
+      - get
+      - patch
+  - apiGroups:
+      - aap.ansible.com
+    resources:
+      - ansibleautomationplatforms
+    resourceNames:
+      - aap
+    verbs:
+      - get
+      - patch

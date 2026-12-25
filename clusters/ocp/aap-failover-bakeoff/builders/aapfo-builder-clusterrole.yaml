@@ -1,5 +1,6 @@
 ---
-# A team builder's rights in each of its team's three namespaces: everything
+# A team builder's rights in its team's two site namespaces (the front
+# namespace gets ClusterRole view, lead decision L2): everything
 # ClusterRole edit holds (AAP and CloudNativePG resources, workloads, Secrets,
 # claims, Routes, KubeVirt virtual machines and DataVolumes) plus Roles and
 # RoleBindings for in-site automation. Not ClusterRole admin: bound in a

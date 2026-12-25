@@ -1,0 +1,54 @@
+---
+# No certificate from a cluster-wide issuer in programme namespaces (review
+# 2 S11): ClusterIssuer cluster-acme issues for the owner's domain, and a
+# team's requests would spend its ACME rate limit, which production's
+# certificates share. Covers Certificates made by cert-manager itself from
+# an annotated Ingress. Exempt: Argo CD and identities allowed to delete
+# this policy's binding (cluster administrators).
+apiVersion: admissionregistration.k8s.io/v1
+kind: ValidatingAdmissionPolicy
+metadata:
+  name: aapfo-deny-cluster-issuers
+  labels:
+    aapfo.igou.systems/programme: bakeoff
+spec:
+  failurePolicy: Fail
+  matchConstraints:
+    resourceRules:
+      - apiGroups:
+          - cert-manager.io
+        apiVersions:
+          - '*'
+        operations:
+          - CREATE
+          - UPDATE
+        resources:
+          - certificates
+          - certificaterequests
+      # An Order names its issuer too and is worked by cert-manager without a
+      # CertificateRequest or its approval (platform re-check N3). cert-manager
+      # is not exempt, so even a Certificate from Argo CD on a ClusterIssuer
+      # stops at its Order.
+      - apiGroups:
+          - acme.cert-manager.io
+        apiVersions:
+          - '*'
+        operations:
+          - CREATE
+          - UPDATE
+        resources:
+          - orders
+          - challenges
+  matchConditions:
+    - name: not-argo-cd
+      expression: >-
+        request.userInfo.username !=
+        'system:serviceaccount:openshift-gitops:openshift-gitops-argocd-application-controller'
+    - name: cannot-remove-this-policy
+      expression: >-
+        !authorizer.group('admissionregistration.k8s.io').resource('validatingadmissionpolicybindings')
+        .name('aapfo-deny-cluster-issuers').check('delete').allowed()
+  validations:
+    - expression: >-
+        !has(object.spec.issuerRef.kind) || object.spec.issuerRef.kind != 'ClusterIssuer'
+      message: Certificates in AAP failover bake-off namespaces may not use a ClusterIssuer.

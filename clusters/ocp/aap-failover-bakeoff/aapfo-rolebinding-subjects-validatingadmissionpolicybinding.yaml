@@ -1,0 +1,15 @@
+---
+apiVersion: admissionregistration.k8s.io/v1
+kind: ValidatingAdmissionPolicyBinding
+metadata:
+  name: aapfo-rolebinding-subjects
+  labels:
+    aapfo.igou.systems/programme: bakeoff
+spec:
+  policyName: aapfo-rolebinding-subjects
+  validationActions:
+    - Deny
+  matchResources:
+    namespaceSelector:
+      matchLabels:
+        aapfo.igou.systems/programme: bakeoff

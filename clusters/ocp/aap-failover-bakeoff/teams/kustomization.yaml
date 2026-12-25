@@ -1,0 +1,18 @@
+---
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+# Rights of the teams' in-site automation (lead decisions L16, L39), one
+# directory per namespace.
+resources:
+  - aapfo-a-dc1/aapfo-a-automation-role.yaml
+  - aapfo-a-dc1/aapfo-a-automation-rolebinding.yaml
+  - aapfo-a-dc2/aapfo-a-automation-role.yaml
+  - aapfo-a-dc2/aapfo-a-automation-rolebinding.yaml
+  - aapfo-a-automation-jobs-validatingadmissionpolicy.yaml
+  - aapfo-a-automation-jobs-validatingadmissionpolicybinding.yaml
+  - aapfo-e-dc1/aapfo-runner-e-objectstore-rolebinding.yaml
+  - aapfo-e-dc1/aapfo-e-guard-role.yaml
+  - aapfo-e-dc1/aapfo-e-guard-rolebinding.yaml
+  - aapfo-e-dc2/aapfo-runner-e-objectstore-rolebinding.yaml
+  - aapfo-e-dc2/aapfo-e-guard-role.yaml
+  - aapfo-e-dc2/aapfo-e-guard-rolebinding.yaml

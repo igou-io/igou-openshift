@@ -11,10 +11,29 @@ resources:
   - aapfo-olm-freeze-validatingadmissionpolicy.yaml
   - aapfo-olm-freeze-validatingadmissionpolicybinding.yaml
   - aapfo-site-dead-adminnetworkpolicy.yaml
+  - aapfo-dead-site-writes-validatingadmissionpolicy.yaml
+  - aapfo-dead-site-writes-validatingadmissionpolicybinding.yaml
+  - aapfo-service-account-tokens-validatingadmissionpolicy.yaml
+  - aapfo-service-account-tokens-validatingadmissionpolicybinding.yaml
+  - aapfo-runner-binding-subjects-validatingadmissionpolicy.yaml
+  - aapfo-runner-binding-subjects-validatingadmissionpolicybinding.yaml
+  - aapfo-rolebinding-subjects-validatingadmissionpolicy.yaml
+  - aapfo-rolebinding-subjects-validatingadmissionpolicybinding.yaml
+  - aapfo-pod-service-accounts-validatingadmissionpolicy.yaml
+  - aapfo-pod-service-accounts-validatingadmissionpolicybinding.yaml
+  - aapfo-deny-cluster-issuers-validatingadmissionpolicy.yaml
+  - aapfo-deny-cluster-issuers-validatingadmissionpolicybinding.yaml
+  - aapfo-team-a-adminnetworkpolicy.yaml
+  - aapfo-team-b-adminnetworkpolicy.yaml
+  - aapfo-team-c-adminnetworkpolicy.yaml
+  - aapfo-team-d-adminnetworkpolicy.yaml
+  - aapfo-team-e-adminnetworkpolicy.yaml
+  - aapfo-team-f-adminnetworkpolicy.yaml
   - namespaces
   - operators
   - conductor
   - builders
+  - teams
   - golden
   - allow-aapfo-instances-networkpolicy.yaml
   - aapfo-store-namespace.yaml

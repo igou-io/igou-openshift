@@ -1,0 +1,18 @@
+---
+apiVersion: admissionregistration.k8s.io/v1
+kind: ValidatingAdmissionPolicyBinding
+metadata:
+  name: aapfo-a-automation-jobs
+  labels:
+    aapfo.igou.systems/programme: bakeoff
+    aapfo.igou.systems/team: a
+spec:
+  policyName: aapfo-a-automation-jobs
+  validationActions:
+    - Deny
+  matchResources:
+    namespaceSelector:
+      matchLabels:
+        aapfo.igou.systems/programme: bakeoff
+        aapfo.igou.systems/team: a
+        aapfo.igou.systems/role: site

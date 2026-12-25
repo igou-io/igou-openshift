@@ -1,0 +1,73 @@
+---
+# A killed site answers no write (review 2 S10, harness H19). While a site
+# namespace carries aapfo.igou.systems/dead=true, every create, update,
+# delete and connect (exec, attach, port-forward) in it is refused, status
+# and other subresources included, except for the harness (it fences and
+# returns the site), the kubelets and kube-system controllers (pods die,
+# quotas and endpoints are kept up to date), Argo CD and OLM, and identities
+# allowed to delete this policy's binding (cluster administrators). Events
+# are left out. This also keeps TektonConfig from putting the pipeline
+# account's edit binding back during the hold. Reads cannot be refused by
+# admission: the harness empties the team runner's binding at the kill.
+# Proposal harness-g2 75d8ddd cluster-proposed/site-admission.yaml, changed:
+# cluster-scoped kinds are left out by the rule's scope and again by the
+# namespaced-only condition (a namespace selector does not filter them, so
+# the proposal refused every cluster-scoped write on the cluster),
+# the resource list (the API refuses '*' next to '*/*'), and Argo CD, OLM
+# and administrators exempt.
+apiVersion: admissionregistration.k8s.io/v1
+kind: ValidatingAdmissionPolicy
+metadata:
+  name: aapfo-dead-site-writes
+  labels:
+    aapfo.igou.systems/programme: bakeoff
+spec:
+  failurePolicy: Fail
+  matchConstraints:
+    resourceRules:
+      - apiGroups:
+          - '*'
+        apiVersions:
+          - '*'
+        operations:
+          - CREATE
+          - UPDATE
+          - DELETE
+          - CONNECT
+        # Every resource and every subresource ('*/*' covers both).
+        resources:
+          - '*/*'
+        # Cluster-scoped writes (nodes, volumes, Namespaces, reviews) never
+        # reach this policy (platform re-check N1).
+        scope: Namespaced
+    excludeResourceRules:
+      - apiGroups:
+          - ''
+          - events.k8s.io
+        apiVersions:
+          - '*'
+        operations:
+          - CREATE
+          - UPDATE
+        resources:
+          - events
+  matchConditions:
+    - name: namespaced-only
+      expression: request.namespace != ''
+    - name: not-the-harness-or-the-cluster
+      expression: >-
+        !(request.userInfo.username in [
+        'system:serviceaccount:aapfo-conductor:aapfo-conductor',
+        'system:serviceaccount:openshift-gitops:openshift-gitops-argocd-application-controller',
+        'system:serviceaccount:openshift-operator-lifecycle-manager:olm-operator-serviceaccount']) &&
+        !request.userInfo.username.startsWith('system:node:') &&
+        !request.userInfo.username.startsWith('system:serviceaccount:kube-system:')
+    - name: cannot-remove-this-policy
+      expression: >-
+        !authorizer.group('admissionregistration.k8s.io').resource('validatingadmissionpolicybindings')
+        .name('aapfo-dead-site-writes').check('delete').allowed()
+  validations:
+    - expression: 'false'
+      messageExpression: >-
+        'namespace ' + request.namespace + ' is a dead site (aapfo.igou.systems/dead=true): ' +
+        request.operation + ' refused'

@@ -1,0 +1,20 @@
+---
+# Team E (L39): lets the team runner manage the Barman Cloud plugin's ObjectStore objects
+# in site dc2, through the existing ClusterRole. For the platform pull request stacked
+# on pull request 1464.
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: aapfo-runner-e-objectstore
+  namespace: aapfo-e-dc2
+  labels:
+    aapfo.igou.systems/programme: bakeoff
+    aapfo.igou.systems/team: e
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: ClusterRole
+  name: barman-plugin-objectstore-editor-role
+subjects:
+  - kind: ServiceAccount
+    name: aapfo-runner-e
+    namespace: aapfo-conductor
