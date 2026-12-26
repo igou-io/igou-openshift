@@ -5,3 +5,11 @@ namespace: apme
 resources:
   - apme-namespace.yaml
   - apme-apme.yaml
+  - default-deny-networkpolicy.yaml
+  - apme-engine-ingress-networkpolicy.yaml
+  - apme-postgres-ingress-networkpolicy.yaml
+  - apme-auth-ingress-networkpolicy.yaml
+  - apme-oidc-externalsecret.yaml
+  - apme-auth-deployment.yaml
+  - apme-auth-service.yaml
+  - apme-auth-route.yaml

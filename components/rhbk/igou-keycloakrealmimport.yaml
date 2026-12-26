@@ -21,6 +21,10 @@ spec:
       secret:
         name: keycloak-application-secrets
         key: DRAWIO_CLIENT_SECRET
+    APME_CLIENT_SECRET:
+      secret:
+        name: keycloak-application-secrets
+        key: APME_CLIENT_SECRET
     USER_PASSWORD:
       secret:
         name: keycloak-user-user
@@ -93,6 +97,9 @@ spec:
         drawio:
           - name: access
             description: Use the draw.io editor
+        apme:
+          - name: access
+            description: Use APME
       realm:
         - name: openshell-admin
           description: OpenShell platform administrator
@@ -130,6 +137,42 @@ spec:
             config:
               usermodel.clientRoleMapping.clientId: drawio
               claim.name: resource_access.drawio.roles
+              jsonType.label: String
+              multivalued: 'true'
+              id.token.claim: 'true'
+              access.token.claim: 'true'
+              userinfo.token.claim: 'true'
+      - clientId: apme
+        name: APME
+        enabled: true
+        protocol: openid-connect
+        publicClient: false
+        secret: "${APME_CLIENT_SECRET}"
+        standardFlowEnabled: true
+        directAccessGrantsEnabled: false
+        serviceAccountsEnabled: false
+        redirectUris:
+          - https://apme.apps.ocp.igou.systems/oauth2/callback
+        defaultClientScopes:
+          - profile
+          - email
+          - roles
+        attributes:
+          pkce.code.challenge.method: S256
+        protocolMappers:
+          - name: apme-audience
+            protocol: openid-connect
+            protocolMapper: oidc-audience-mapper
+            config:
+              included.client.audience: apme
+              id.token.claim: 'true'
+              access.token.claim: 'true'
+          - name: apme-access
+            protocol: openid-connect
+            protocolMapper: oidc-usermodel-client-role-mapper
+            config:
+              usermodel.clientRoleMapping.clientId: apme
+              claim.name: resource_access.apme.roles
               jsonType.label: String
               multivalued: 'true'
               id.token.claim: 'true'
@@ -335,6 +378,8 @@ spec:
         clientRoles:
           drawio:
             - access
+          apme:
+            - access
         credentials:
           - type: password
             value: "${IGOU_TEMP_PASSWORD}"
@@ -365,6 +410,8 @@ spec:
           - /developers
         clientRoles:
           drawio:
+            - access
+          apme:
             - access
         credentials:
           - type: password

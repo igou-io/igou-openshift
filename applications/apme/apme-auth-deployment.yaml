@@ -1,0 +1,94 @@
+---
+# oauth2-proxy in front of the operator-managed APME pod: Keycloak `igou`
+# realm, confidential client `apme`, requires its `access` client role.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: apme-auth
+  namespace: apme
+  labels:
+    app.kubernetes.io/name: apme-auth
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: apme-auth
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: apme-auth
+    spec:
+      automountServiceAccountToken: false
+      affinity:
+        nodeAffinity:
+          preferredDuringSchedulingIgnoredDuringExecution:
+            - weight: 100
+              preference:
+                matchExpressions:
+                  - key: node-role.kubernetes.io/control-plane
+                    operator: DoesNotExist
+      securityContext:
+        runAsNonRoot: true
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: oauth2-proxy
+          image: quay.io/oauth2-proxy/oauth2-proxy:v7.15.5@sha256:8498b0d0ef0a7b29686414000a08aee467f02d0299c9ed1e006a8f33fc017916
+          args:
+            - --provider=keycloak-oidc
+            - --client-id=apme
+            - --oidc-issuer-url=https://keycloak.apps.ocp.igou.systems/realms/igou
+            - --redirect-url=https://apme.apps.ocp.igou.systems/oauth2/callback
+            - --allowed-role=apme:access
+            - --email-domain=*
+            - --scope=openid profile email
+            - --code-challenge-method=S256
+            - --insecure-oidc-skip-nonce=false
+            - --http-address=0.0.0.0:4180
+            # The browser calls the Gateway API on the UI origin under /api/v1.
+            - --upstream=http://apme-ui.apme.svc:8081/
+            - --upstream=http://apme-gateway.apme.svc:8080/api/v1/
+            - --reverse-proxy=true
+            - --skip-provider-button=true
+            - --cookie-name=__Host-apme_session
+            - --cookie-secure=true
+            - --cookie-samesite=lax
+            - --cookie-expire=8h
+            - --cookie-refresh=1m
+            - --pass-access-token=false
+            - --pass-authorization-header=false
+            - --pass-basic-auth=false
+            - --request-logging=false
+          envFrom:
+            - secretRef:
+                name: apme-oidc
+          ports:
+            - name: auth
+              containerPort: 4180
+              protocol: TCP
+          startupProbe:
+            httpGet:
+              path: /ping
+              port: 4180
+            failureThreshold: 30
+            periodSeconds: 2
+          readinessProbe:
+            httpGet:
+              path: /ready
+              port: 4180
+          livenessProbe:
+            httpGet:
+              path: /ping
+              port: 4180
+          resources:
+            requests:
+              cpu: 10m
+              memory: 32Mi
+            limits:
+              memory: 128Mi
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop:
+                - ALL

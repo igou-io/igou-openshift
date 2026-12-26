@@ -1,0 +1,16 @@
+---
+apiVersion: route.openshift.io/v1
+kind: Route
+metadata:
+  name: apme-auth
+  namespace: apme
+spec:
+  host: apme.apps.ocp.igou.systems
+  to:
+    kind: Service
+    name: apme-auth
+  port:
+    targetPort: auth
+  tls:
+    termination: edge
+    insecureEdgeTerminationPolicy: Redirect
