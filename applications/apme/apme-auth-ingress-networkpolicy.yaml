@@ -1,0 +1,20 @@
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: apme-auth-ingress
+  namespace: apme
+spec:
+  podSelector:
+    matchLabels:
+      app.kubernetes.io/name: apme-auth
+  policyTypes:
+    - Ingress
+  ingress:
+    - from:
+        - namespaceSelector:
+            matchLabels:
+              policy-group.network.openshift.io/host-network: ""
+      ports:
+        - port: 4180
+          protocol: TCP

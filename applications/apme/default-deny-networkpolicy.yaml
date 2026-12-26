@@ -1,0 +1,11 @@
+---
+# Ingress only: the engine needs open egress for Galaxy, Git and Hub fetches.
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: default-deny
+  namespace: apme
+spec:
+  podSelector: {}
+  policyTypes:
+    - Ingress
