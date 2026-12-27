@@ -8,6 +8,8 @@ resources:
   - aapfo-conductor-monitoring-view-clusterrolebinding.yaml
   - aapfo-conductor-operator-logs-role.yaml
   - aapfo-conductor-operator-logs-rolebinding.yaml
+  - aapfo-conductor-pv-events-role.yaml
+  - aapfo-conductor-pv-events-rolebinding.yaml
   - aapfo-conductor-site-label-clusterrole.yaml
   - aapfo-conductor-site-label-clusterrolebinding.yaml
   - aapfo-conductor-namespace-writes-validatingadmissionpolicy.yaml

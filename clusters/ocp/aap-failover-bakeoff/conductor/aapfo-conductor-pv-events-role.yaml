@@ -1,0 +1,17 @@
+---
+# The run guard counts Warning events on PersistentVolumes. The API keeps
+# events of cluster-scoped objects in namespace default.
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  name: aapfo-conductor-pv-events
+  namespace: default
+  labels:
+    aapfo.igou.systems/programme: bakeoff
+rules:
+  - apiGroups:
+      - ''
+    resources:
+      - events
+    verbs:
+      - list
