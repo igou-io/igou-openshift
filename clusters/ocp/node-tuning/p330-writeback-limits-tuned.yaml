@@ -1,0 +1,24 @@
+apiVersion: tuned.openshift.io/v1
+kind: Tuned
+metadata:
+  name: p330-writeback-limits
+  namespace: openshift-cluster-node-tuning-operator
+spec:
+  profile:
+    # Mitigation for the local NVMe write timeouts in igou-inventory#1009.
+    - name: openshift-node-p330-writeback
+      data: |
+        [main]
+        summary=Bound buffered writeback on P330 during runtime shutdown
+        include=openshift-node-e1000e-offload
+
+        [vm]
+        dirty_bytes=268435456
+        dirty_background_bytes=67108864
+  recommend:
+    - match:
+        - label: kubernetes.io/hostname
+          type: node
+          value: p330.igou.systems
+      priority: 15
+      profile: openshift-node-p330-writeback
