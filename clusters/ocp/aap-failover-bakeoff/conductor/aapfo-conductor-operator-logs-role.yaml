@@ -1,6 +1,7 @@
 ---
 # The conductor (aapfo-conductor) reads the CloudNativePG operator's log for the evidence of a run.
-# List pods and get their logs in this one namespace; no Secrets, no exec.
+# Get and list pods and get their logs in this one namespace; no Secrets, no exec.
+# `oc logs` reads the pod before its log, so `get` on pods is needed.
 apiVersion: rbac.authorization.k8s.io/v1
 kind: Role
 metadata:
@@ -14,6 +15,7 @@ rules:
     resources:
       - pods
     verbs:
+      - get
       - list
   - apiGroups:
       - ""
