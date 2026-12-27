@@ -26,7 +26,7 @@ spec:
         runAsNonRoot: true
       containers:
         - name: omnigent
-          image: ghcr.io/omnigent-ai/omnigent-server-kubernetes@sha256:fac790c507a98a5588f19e08e233356c7af05c3c639028dda48a66cfad8a147a
+          image: ghcr.io/omnigent-ai/omnigent-server-kubernetes@sha256:c95254514012d3bb17b4c74a00dc0257e6cffe39f016e0cc7f194f6c443820e7
           ports:
             - name: http
               containerPort: 8000
