@@ -3,4 +3,5 @@ kind: Kustomization
 resources:
   - openshift-control-plane-epp-tuned.yaml
   - openshift-node-e1000e-offload-tuned.yaml
+  - openshift-node-nvme-paths-tuned.yaml
   - p330-writeback-limits-tuned.yaml

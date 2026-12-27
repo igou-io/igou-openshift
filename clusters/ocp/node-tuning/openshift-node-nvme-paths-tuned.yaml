@@ -1,0 +1,44 @@
+apiVersion: tuned.openshift.io/v1
+kind: Tuned
+metadata:
+  name: openshift-node-nvme-paths
+  namespace: openshift-cluster-node-tuning-operator
+spec:
+  profile:
+    # Skip the hidden NVMe/TCP path devices, which make a TuneD reload fail
+    # after a volume detach. openshift-node-e1000e-offload has the same rule
+    # and the full explanation.
+    - name: openshift-node-nvme-paths
+      data: |
+        [main]
+        summary=openshift-node without tuning of hidden NVMe path devices
+        include=openshift-node
+
+        [disk]
+        devices=!nvme*c*n*
+    # truenas-w1 is a VM without cpufreq, cpuidle or pstate controls, so the cpu
+    # plugin has nothing to tune. It still runs x86_energy_perf_policy when it
+    # starts, whatever options are set, and the error marks the Profile Degraded.
+    - name: openshift-node-vm
+      data: |
+        [main]
+        summary=openshift-node-nvme-paths for virtual machines, without CPU power tuning
+        include=openshift-node-nvme-paths
+
+        [cpu]
+        enabled=false
+  recommend:
+    - match:
+        - label: kubernetes.io/hostname
+          type: node
+          value: truenas-w1.igou.systems
+      priority: 15
+      profile: openshift-node-vm
+    # Every other worker. The lowest number wins: 35 beats the stock
+    # openshift-node (40) but loses to the control-plane profiles (20 and 30),
+    # because the control-plane node also has the worker role.
+    - match:
+        - label: node-role.kubernetes.io/worker
+          type: node
+      priority: 35
+      profile: openshift-node-nvme-paths
