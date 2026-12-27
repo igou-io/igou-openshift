@@ -1,0 +1,33 @@
+apiVersion: tuned.openshift.io/v1
+kind: Tuned
+metadata:
+  name: openshift-node-e1000e-offload
+  namespace: openshift-cluster-node-tuning-operator
+spec:
+  profile:
+    # hpg5 and p330 use the onboard Intel I219-LM (e1000e) as their only
+    # cluster uplink. On p330 it stopped transmitting on 2026-12-25 and
+    # 2026-12-27 ("eno1: Detected Hardware Unit Hang") and stayed dead until a
+    # power cycle. Disabling TSO and GSO is the usual workaround.
+    #
+    # Extend the inherited [net] section rather than adding another instance:
+    # a second instance would claim eno1, leave [net] without a device on p330,
+    # and silently drop its nf_conntrack_hashsize setting.
+    - name: openshift-node-e1000e-offload
+      data: |
+        [main]
+        summary=openshift-node with TSO and GSO off on the onboard Intel I219-LM
+        include=openshift-node
+
+        [net]
+        devices=eno1
+        features=tso off gso off
+  recommend:
+    # p330 gets this profile through p330-writeback-limits, because only one
+    # recommended profile applies to a node.
+    - match:
+        - label: kubernetes.io/hostname
+          type: node
+          value: hpg5.igou.systems
+      priority: 15
+      profile: openshift-node-e1000e-offload
