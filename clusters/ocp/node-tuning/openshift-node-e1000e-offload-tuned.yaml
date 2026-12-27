@@ -13,6 +13,11 @@ spec:
     # Extend the inherited [net] section rather than adding another instance:
     # a second instance would claim eno1, leave [net] without a device on p330,
     # and silently drop its nf_conntrack_hashsize setting.
+    #
+    # Skip the hidden NVMe/TCP path devices (nvme7c7n1 behind nvme7n1). The
+    # kernel sends no uevents for them, so TuneD never notices a volume detach
+    # and its next reload fails on the missing path, marking the node's Profile
+    # Degraded.
     - name: openshift-node-e1000e-offload
       data: |
         [main]
@@ -22,6 +27,9 @@ spec:
         [net]
         devices=eno1
         features=tso off gso off
+
+        [disk]
+        devices=!nvme*c*n*
   recommend:
     # p330 gets this profile through p330-writeback-limits, because only one
     # recommended profile applies to a node.
