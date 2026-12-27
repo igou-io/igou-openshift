@@ -1,0 +1,23 @@
+---
+# The conductor (aapfo-conductor) reads the CloudNativePG operator's log for the evidence of a run.
+# List pods and get their logs in this one namespace; no Secrets, no exec.
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  name: aapfo-conductor-operator-logs
+  namespace: cloudnative-pg
+  labels:
+    aapfo.igou.systems/programme: bakeoff
+rules:
+  - apiGroups:
+      - ""
+    resources:
+      - pods
+    verbs:
+      - list
+  - apiGroups:
+      - ""
+    resources:
+      - pods/log
+    verbs:
+      - get
