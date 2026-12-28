@@ -1,0 +1,22 @@
+---
+# SSH keys for the core user on master nodes. Created by the installer and managed
+# here since 2026-12-28. Never prune it: without it the nodes have no SSH key.
+# Rotation: igou-docs "Credential Rotation Runbook".
+apiVersion: machineconfiguration.openshift.io/v1
+kind: MachineConfig
+metadata:
+  name: 99-master-ssh
+  annotations:
+    argocd.argoproj.io/sync-options: Prune=false
+  labels:
+    machineconfiguration.openshift.io/role: master
+spec:
+  config:
+    ignition:
+      version: 3.2.0
+    passwd:
+      users:
+        - name: core
+          sshAuthorizedKeys:
+            - ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAINHO7UsiIgAepf5+s2z+1CbPQf2eqJo8aNK/vT9Oaf4B
+            - ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIHVKsAv6FYP8hvpMTEhIoBX9Yvj3GySMxoA4cgVEz7im igou-ansible-2026-12
