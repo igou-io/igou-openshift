@@ -1,0 +1,23 @@
+---
+# Post-quantum key exchange for sshd. The RHEL 9 DEFAULT crypto policy leaves
+# it out. This is the policy's own list with the hybrid algorithms in front, and
+# it wins because sshd keeps the first value it reads. The nodeDisruptionPolicy
+# in cluster-machineconfiguration.yaml reloads sshd instead of rebooting.
+# Remove this file once `sshd -T` lists mlkem768x25519-sha256 without it.
+apiVersion: machineconfiguration.openshift.io/v1
+kind: MachineConfig
+metadata:
+  name: 99-worker-ssh-pq-kex
+  labels:
+    machineconfiguration.openshift.io/role: worker
+spec:
+  config:
+    ignition:
+      version: 3.2.0
+    storage:
+      files:
+        - path: /etc/ssh/sshd_config.d/30-post-quantum-kex.conf
+          mode: 0600
+          overwrite: true
+          contents:
+            source: data:,KexAlgorithms%20mlkem768x25519-sha256,sntrup761x25519-sha512,sntrup761x25519-sha512@openssh.com,curve25519-sha256,curve25519-sha256@libssh.org,ecdh-sha2-nistp256,ecdh-sha2-nistp384,ecdh-sha2-nistp521,diffie-hellman-group-exchange-sha256,diffie-hellman-group14-sha256,diffie-hellman-group16-sha512,diffie-hellman-group18-sha512%0A
