@@ -13,3 +13,5 @@ resources:
   - 99-kata-oc-hpg5-link-recovery-machineconfig.yaml
   - 99-master-ssh-machineconfig.yaml
   - 99-worker-ssh-machineconfig.yaml
+  - 99-master-ssh-pq-kex-machineconfig.yaml
+  - 99-worker-ssh-pq-kex-machineconfig.yaml
