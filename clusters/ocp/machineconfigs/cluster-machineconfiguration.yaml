@@ -8,6 +8,13 @@ metadata:
 spec:
   nodeDisruptionPolicy:
     files:
+      # Must be live before a MachineConfig adds the file; otherwise the
+      # change reboots every node.
+      - path: /etc/ssh/sshd_config.d/30-post-quantum-kex.conf
+        actions:
+          - type: Reload
+            reload:
+              serviceName: sshd.service
       - path: /usr/local/bin/hpg5-link-recovery
         actions:
           - type: None

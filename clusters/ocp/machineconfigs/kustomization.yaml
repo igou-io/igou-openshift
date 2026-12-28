@@ -11,3 +11,5 @@ resources:
   - 99-worker-crio-nofile-machineconfig.yaml
   - 99-worker-kdump-machineconfig.yaml
   - 99-kata-oc-hpg5-link-recovery-machineconfig.yaml
+  - 99-master-ssh-machineconfig.yaml
+  - 99-worker-ssh-machineconfig.yaml
