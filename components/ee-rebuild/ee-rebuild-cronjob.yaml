@@ -13,6 +13,9 @@ metadata:
   annotations:
     argocd.argoproj.io/sync-wave: '1'
 spec:
+  # Paused 2026-12-28 for the Ansible Galaxy compromise. Remove once the
+  # published findings clear the pinned collections.
+  suspend: true
   # k8s evaluates cron in UTC unless timeZone is set.
   schedule: "0 3 * * 0"
   timeZone: America/New_York
