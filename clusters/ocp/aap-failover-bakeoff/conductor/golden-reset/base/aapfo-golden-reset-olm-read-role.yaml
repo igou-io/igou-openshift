@@ -1,0 +1,18 @@
+---
+# Reads which operator build a site runs, before a reset. No write.
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  name: aapfo-golden-reset-olm-read
+  labels:
+    aapfo.igou.systems/part: runner
+    aapfo.igou.systems/programme: bakeoff
+rules:
+  - apiGroups:
+      - operators.coreos.com
+    resources:
+      - clusterserviceversions
+      - installplans
+    verbs:
+      - get
+      - list

@@ -14,3 +14,4 @@ resources:
   - aapfo-conductor-site-label-clusterrolebinding.yaml
   - aapfo-conductor-namespace-writes-validatingadmissionpolicy.yaml
   - aapfo-conductor-namespace-writes-validatingadmissionpolicybinding.yaml
+  - golden-reset

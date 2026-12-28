@@ -1,0 +1,49 @@
+---
+# Team A's two site locks and its ten keepers (Secrets that hold a site's own Secrets between two snapshot resets), by name.
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  name: aapfo-golden-reset-keep-a
+  namespace: aapfo-conductor
+  labels:
+    aapfo.igou.systems/part: runner
+    aapfo.igou.systems/programme: bakeoff
+rules:
+  - apiGroups:
+      - coordination.k8s.io
+    resources:
+      - leases
+    resourceNames:
+      - aapfo-site-slot-a-dc1
+      - aapfo-site-slot-a-dc2
+    verbs:
+      - get
+      - patch
+      - update
+  - apiGroups:
+      - coordination.k8s.io
+    resources:
+      - leases
+    resourceNames:
+      - aapfo-golden-build
+    verbs:
+      - get
+  - apiGroups:
+      - ''
+    resources:
+      - secrets
+    resourceNames:
+      - aapfo-golden-snap-a-dc1-lab
+      - aapfo-golden-snap-a-dc1-small
+      - aapfo-golden-snap-a-dc1-medium
+      - aapfo-golden-snap-a-dc1-fifty
+      - aapfo-golden-snap-a-dc1-large
+      - aapfo-golden-snap-a-dc2-lab
+      - aapfo-golden-snap-a-dc2-small
+      - aapfo-golden-snap-a-dc2-medium
+      - aapfo-golden-snap-a-dc2-fifty
+      - aapfo-golden-snap-a-dc2-large
+    verbs:
+      - get
+      - patch
+      - update
