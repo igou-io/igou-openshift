@@ -1,0 +1,22 @@
+---
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+# What the test system needs to reset the sites of teams A, B, C and E to the golden copy. Rendered by `golden-reset-rbac` in the
+# programme repository; the locks and the keeper Secrets it also makes are not in Git, because the test system writes to them.
+resources:
+  - a-dc1
+  - a-dc2
+  - aapfo-golden-reset-keep-a-role.yaml
+  - aapfo-golden-reset-keep-a-rolebinding.yaml
+  - b-dc1
+  - b-dc2
+  - aapfo-golden-reset-keep-b-role.yaml
+  - aapfo-golden-reset-keep-b-rolebinding.yaml
+  - c-dc1
+  - c-dc2
+  - aapfo-golden-reset-keep-c-role.yaml
+  - aapfo-golden-reset-keep-c-rolebinding.yaml
+  - e-dc1
+  - e-dc2
+  - aapfo-golden-reset-keep-e-role.yaml
+  - aapfo-golden-reset-keep-e-rolebinding.yaml

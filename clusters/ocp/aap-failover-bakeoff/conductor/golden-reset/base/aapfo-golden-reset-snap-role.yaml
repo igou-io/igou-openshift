@@ -1,0 +1,40 @@
+---
+# A reset by volume snapshot: takes and drops the site's snapshots, and patches the platform and its database.
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  name: aapfo-golden-reset-snap
+  labels:
+    aapfo.igou.systems/part: runner
+    aapfo.igou.systems/programme: bakeoff
+rules:
+  - apiGroups:
+      - snapshot.storage.k8s.io
+    resources:
+      - volumesnapshots
+    verbs:
+      - get
+      - list
+      - create
+      - delete
+  - apiGroups:
+      - postgresql.cnpg.io
+    resources:
+      - backups
+    verbs:
+      - get
+      - list
+      - create
+      - delete
+  - apiGroups:
+      - aap.ansible.com
+    resources:
+      - ansibleautomationplatforms
+    verbs:
+      - patch
+  - apiGroups:
+      - postgresql.cnpg.io
+    resources:
+      - clusters
+    verbs:
+      - patch

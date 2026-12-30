@@ -1,0 +1,18 @@
+---
+# WILDCARD, list only: the reset lists every kind in a site before and after, so that nothing a run left is overlooked. With the
+# kinds named one by one, a CRD installed anywhere on the cluster would stop every reset. `list` on Secrets returns their VALUES.
+# `edit` (aapfo-conductor-golden-reset) gives that already; on the day that binding goes, this Role goes too.
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  name: aapfo-golden-reset-sweep
+  labels:
+    aapfo.igou.systems/part: runner
+    aapfo.igou.systems/programme: bakeoff
+rules:
+  - apiGroups:
+      - '*'
+    resources:
+      - '*'
+    verbs:
+      - list

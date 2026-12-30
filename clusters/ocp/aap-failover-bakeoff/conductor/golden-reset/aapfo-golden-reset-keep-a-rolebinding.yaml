@@ -1,0 +1,17 @@
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: aapfo-golden-reset-keep-a
+  namespace: aapfo-conductor
+  labels:
+    aapfo.igou.systems/part: runner
+    aapfo.igou.systems/programme: bakeoff
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: Role
+  name: aapfo-golden-reset-keep-a
+subjects:
+  - kind: ServiceAccount
+    name: aapfo-conductor
+    namespace: aapfo-conductor

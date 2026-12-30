@@ -1,0 +1,17 @@
+---
+# The test system empties a site and restores the golden copy into it before every slot. It needs `edit` for that.
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: aapfo-conductor-golden-reset
+  labels:
+    aapfo.igou.systems/part: runner
+    aapfo.igou.systems/programme: bakeoff
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: ClusterRole
+  name: edit
+subjects:
+  - kind: ServiceAccount
+    name: aapfo-conductor
+    namespace: aapfo-conductor
