@@ -8,18 +8,18 @@ resources:
   - golden-ro-pvc.yaml
   - golden-15-file-pvc.yaml
   - aapfo-golden-ro-a-dc1-pv.yaml
-  - aapfo-a-dc1-golden-ro-pvc.yaml
+  - a-dc1/golden-ro-pvc.yaml
   - aapfo-golden-ro-a-dc2-pv.yaml
-  - aapfo-a-dc2-golden-ro-pvc.yaml
+  - a-dc2/golden-ro-pvc.yaml
   - aapfo-golden-ro-b-dc1-pv.yaml
-  - aapfo-b-dc1-golden-ro-pvc.yaml
+  - b-dc1/golden-ro-pvc.yaml
   - aapfo-golden-ro-b-dc2-pv.yaml
-  - aapfo-b-dc2-golden-ro-pvc.yaml
+  - b-dc2/golden-ro-pvc.yaml
   - aapfo-golden-ro-c-dc1-pv.yaml
-  - aapfo-c-dc1-golden-ro-pvc.yaml
+  - c-dc1/golden-ro-pvc.yaml
   - aapfo-golden-ro-c-dc2-pv.yaml
-  - aapfo-c-dc2-golden-ro-pvc.yaml
+  - c-dc2/golden-ro-pvc.yaml
   - aapfo-golden-ro-e-dc1-pv.yaml
-  - aapfo-e-dc1-golden-ro-pvc.yaml
+  - e-dc1/golden-ro-pvc.yaml
   - aapfo-golden-ro-e-dc2-pv.yaml
-  - aapfo-e-dc2-golden-ro-pvc.yaml
+  - e-dc2/golden-ro-pvc.yaml
