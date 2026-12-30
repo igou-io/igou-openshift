@@ -1,0 +1,26 @@
+---
+# Read-only view of the golden store for the resets of aapfo-c-dc2 (golden/README.md of the programme repository, C9).
+apiVersion: v1
+kind: PersistentVolume
+metadata:
+  name: aapfo-golden-ro-c-dc2
+  labels:
+    aapfo.igou.systems/part: golden-store
+spec:
+  capacity:
+    storage: 600Gi
+  accessModes:
+    - ReadOnlyMany
+  persistentVolumeReclaimPolicy: Retain
+  storageClassName: ""
+  mountOptions:
+    - nfsvers=4
+    - noatime
+    - ro
+  nfs:
+    server: truenas.igou.systems
+    path: /mnt/cold/k8s/vols/pvc-b3c34c2a-0108-480d-ad1f-5ab7e2dd8dbc
+    readOnly: true
+  claimRef:
+    namespace: aapfo-c-dc2
+    name: golden-ro
