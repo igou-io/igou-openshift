@@ -9,13 +9,15 @@
 # Certificate uses the relative dnsName `barman-cloud` (no hardcoded
 # `.cnpg-system.svc` SAN), so the retarget is mTLS-safe.
 #
-# Prereqs: CNPG >= 1.26 (live: 1.29.1) and cert-manager (both present).
+# Prereqs: cert-manager and CNPG >= 1.26 (live: 1.31.0). CNPG 1.31 restores in the
+# instance pod itself, which needs plugin >= 0.15.0: older ones take backups but
+# every restore ends with "no plugin supports the restore job hooks capability".
 # To bump: change the release tag in the resource URL below.
 apiVersion: kustomize.config.k8s.io/v1beta1
 kind: Kustomization
 namespace: cloudnative-pg
 resources:
-  - https://github.com/cloudnative-pg/plugin-barman-cloud/releases/download/v0.12.0/manifest.yaml
+  - https://github.com/cloudnative-pg/plugin-barman-cloud/releases/download/v0.16.0/manifest.yaml
 # The upstream Deployment hardcodes runAsUser/runAsGroup 10001, which OpenShift's
 # restricted-v2 SCC rejects (UID must fall in the namespace's assigned range).
 # Strip both so the SCC injects a compliant UID; the rest of the securityContext
