@@ -1,6 +1,6 @@
 # sands-of-time
 
-Internal application, deployed from a private image.
+Internal application, deployed from the in-cluster Quay registry.
 
 - **URL**: <https://sands-of-time.apps.ocp.igou.systems>
 - Single replica on a RWO PVC (SQLite) with `Recreate` strategy — never
@@ -9,19 +9,7 @@ Internal application, deployed from a private image.
 
 ## Bootstrap (once, after first sync)
 
-The image registry package is private. The pull secret is created
-out-of-band so no credential lands in git:
-
-```bash
-oc create secret generic ghcr-pull -n sands-of-time \
-  --type=kubernetes.io/dockerconfigjson \
-  --from-file=.dockerconfigjson=<auth.json with a ghcr.io read login>
-```
-
-TODO: move this to an ExternalSecret once a registry item exists in the
-appropriate 1Password vault.
-
-Then seed the database (long-running, resumable, rate-limited):
+Seed the database (long-running, resumable, rate-limited):
 
 ```bash
 oc apply -f applications/sands-of-time/sands-of-time-bootstrap-job.yaml
