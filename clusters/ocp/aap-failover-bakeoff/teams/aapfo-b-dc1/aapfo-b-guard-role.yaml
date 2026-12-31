@@ -1,0 +1,30 @@
+---
+# Team B, site dc1 (request N22, lead decisions L16, L160; design/design.md 2.9): what
+# ServiceAccount aapfo-b-guard may do. It reads and idles the one platform, and keeps its own state.
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  name: aapfo-b-guard
+  namespace: aapfo-b-dc1
+  labels:
+    aapfo.igou.systems/programme: bakeoff
+    aapfo.igou.systems/team: b
+rules:
+  - apiGroups:
+      - aap.ansible.com
+    resources:
+      - ansibleautomationplatforms
+    resourceNames:
+      - aap
+    verbs:
+      - get
+      - patch
+  - apiGroups:
+      - ""
+    resources:
+      - configmaps
+    resourceNames:
+      - aapfo-b-guard-state
+    verbs:
+      - get
+      - update

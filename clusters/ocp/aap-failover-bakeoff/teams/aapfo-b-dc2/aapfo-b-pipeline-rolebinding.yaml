@@ -1,0 +1,18 @@
+---
+# Team B, site dc2 (request N22): binds Role aapfo-b-pipeline to the ServiceAccount of the same name.
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: aapfo-b-pipeline
+  namespace: aapfo-b-dc2
+  labels:
+    aapfo.igou.systems/programme: bakeoff
+    aapfo.igou.systems/team: b
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: Role
+  name: aapfo-b-pipeline
+subjects:
+  - kind: ServiceAccount
+    name: aapfo-b-pipeline
+    namespace: aapfo-b-dc2
