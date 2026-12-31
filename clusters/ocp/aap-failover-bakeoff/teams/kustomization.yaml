@@ -10,6 +10,20 @@ resources:
   - aapfo-a-dc2/aapfo-a-automation-rolebinding.yaml
   - aapfo-a-automation-jobs-validatingadmissionpolicy.yaml
   - aapfo-a-automation-jobs-validatingadmissionpolicybinding.yaml
+  - aapfo-b-dc1/aapfo-b-apply-serviceaccount.yaml
+  - aapfo-b-dc1/aapfo-b-guard-role.yaml
+  - aapfo-b-dc1/aapfo-b-guard-rolebinding.yaml
+  - aapfo-b-dc1/aapfo-b-guard-serviceaccount.yaml
+  - aapfo-b-dc1/aapfo-b-pipeline-role.yaml
+  - aapfo-b-dc1/aapfo-b-pipeline-rolebinding.yaml
+  - aapfo-b-dc1/aapfo-b-pipeline-serviceaccount.yaml
+  - aapfo-b-dc2/aapfo-b-apply-serviceaccount.yaml
+  - aapfo-b-dc2/aapfo-b-guard-role.yaml
+  - aapfo-b-dc2/aapfo-b-guard-rolebinding.yaml
+  - aapfo-b-dc2/aapfo-b-guard-serviceaccount.yaml
+  - aapfo-b-dc2/aapfo-b-pipeline-role.yaml
+  - aapfo-b-dc2/aapfo-b-pipeline-rolebinding.yaml
+  - aapfo-b-dc2/aapfo-b-pipeline-serviceaccount.yaml
   - aapfo-e-dc1/aapfo-runner-e-objectstore-rolebinding.yaml
   - aapfo-e-dc1/aapfo-e-hub-mirror-role.yaml
   - aapfo-e-dc1/aapfo-e-hub-mirror-rolebinding.yaml
