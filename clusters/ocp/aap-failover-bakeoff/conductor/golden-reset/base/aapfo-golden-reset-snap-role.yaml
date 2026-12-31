@@ -1,5 +1,6 @@
 ---
 # A reset by volume snapshot: takes and drops the site's snapshots, and patches the platform and its database.
+# Any reset: deletes the backup-storage objects (ObjectStore) a run left; `edit` does not hold that kind.
 apiVersion: rbac.authorization.k8s.io/v1
 kind: Role
 metadata:
@@ -38,3 +39,9 @@ rules:
       - clusters
     verbs:
       - patch
+  - apiGroups:
+      - barmancloud.cnpg.io
+    resources:
+      - objectstores
+    verbs:
+      - delete
