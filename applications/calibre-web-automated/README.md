@@ -1,6 +1,6 @@
 # Calibre-Web Automated
 
-Calibre-Web Automated (CWA) v4.0.6 is the authoritative Calibre library
+Calibre-Web Automated (CWA) v5.0.0 is the authoritative Calibre library
 manager. It uses the database state synchronized from the stopped stock
 Calibre-Web deployment and is now the only active Calibre database writer.
 
