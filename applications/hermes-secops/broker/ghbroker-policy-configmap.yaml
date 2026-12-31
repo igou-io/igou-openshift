@@ -16,7 +16,6 @@ data:
         - igou-io/igou-kubernetes
         - igou-io/igou-openshift
         - igou-io/igou-skills
-        - igou-io/igou-infrastructure
       max_permissions:
         contents: read
         vulnerability_alerts: read

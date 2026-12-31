@@ -65,7 +65,7 @@ data:
        or investigation. Do not invent replacement tags/digests or claim a
        package match proves exploitability.
        The shared output appears in the authenticated dashboard Files browser
-       under <run-id>/ and in the gateway at /opt/data/cache/documents/<run-id>/.
+       under <run-id>/ and in the gateway at /opt/data/dashboard-files/<run-id>/.
        Return those artifact paths. Do not connect to the dashboard from the
        isolated terminal or widen network access to deliver artifacts.
        Keep credentials, raw deployment environment values, signed URLs and
@@ -74,6 +74,13 @@ data:
        Only operator-provisioned native schedules may deliver their final briefs
        through the gateway to the configured SecOps home channel. Do not send
        Slack API messages from terminals or grant them Slack credentials.
+
+    ## When a scheduled run cannot do its job
+
+    If you cannot read the preflight evidence or cannot save the report, put
+    `[CRON_FAILURE]` alone on the first line of your final response, then say
+    what blocked you. Otherwise the run is recorded as healthy. Gaps inside
+    readable evidence are normal findings, not a failure.
 
     ## Writing reports
 

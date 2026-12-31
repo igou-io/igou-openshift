@@ -188,8 +188,12 @@ OSV/EPSS; RPM findings retain vendor/backport caveats.
 The workspace's output subdirectory is shared at:
 
 - Terminal: `/output` (writable).
-- Gateway document delivery: `/opt/data/cache/documents`.
-- Dashboard Files browser: `/opt/data/dashboard-files` (read-only mount).
+- Gateway and dashboard Files browser: `/opt/data/dashboard-files` (read-only in
+  the dashboard).
+
+Do not mount it under `/opt/data/cache`: Hermes copies that tree into every
+terminal session. Scheduled collections delete `evidence.json` files older than
+14 days; reports, summaries and checksums stay.
 
 The dashboard is locked to that artifact root, separate from private agent
 authentication and state. `HERMES_WRITE_SAFE_ROOT=/workspace/reports:/output`

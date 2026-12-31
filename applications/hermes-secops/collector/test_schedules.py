@@ -4,6 +4,7 @@ from datetime import datetime, timedelta, timezone
 import importlib.util
 import hashlib
 import json
+import os
 from pathlib import Path
 import tempfile
 import unittest
@@ -57,6 +58,22 @@ class SnapshotTests(unittest.TestCase):
             snapshot_files(directory)
             with patch.object(module, "HOME", root), patch.object(module, "OUTPUT", root / "output"):
                 self.assertEqual(module.snapshot()[0], directory)
+
+    def test_only_old_raw_evidence_is_pruned(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            for name in ("old", "recent"):
+                (root / name).mkdir()
+                snapshot_files(root / name)
+            expired = module.time.time() - module.EVIDENCE_RETENTION - 60
+            for path in (root / "old").iterdir():
+                os.utime(path, (expired, expired))
+            with patch.object(module, "OUTPUT", root):
+                module.prune_evidence()
+            self.assertFalse((root / "old/evidence.json").exists())
+            self.assertTrue((root / "old/summary.json").exists())
+            self.assertTrue((root / "old/report.md").exists())
+            self.assertTrue((root / "recent/evidence.json").exists())
 
     def test_empty_acs_snapshot_is_not_reused(self):
         with tempfile.TemporaryDirectory() as temp:

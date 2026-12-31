@@ -290,9 +290,11 @@ spec:
     - name: hermes-workspace
       subPath: repos
       mountPath: /workspace
+    # Keep evidence out of /opt/data/cache: Hermes copies that tree into every
+    # terminal session, which already mounts this directory at /output.
     - name: hermes-workspace
       subPath: output
-      mountPath: /opt/data/cache/documents
+      mountPath: /opt/data/dashboard-files
     - name: secops-context
       subPath: SOUL.md
       mountPath: /opt/data/SOUL.md
