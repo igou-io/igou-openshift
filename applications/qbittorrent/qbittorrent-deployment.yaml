@@ -59,8 +59,6 @@ spec:
         - name: prowlarr-config
           persistentVolumeClaim:
             claimName: prowlarr-config
-        - name: flaresolverr-config
-          emptyDir: {}
         - name: notifications
           configMap:
             name: qbittorrent-notifications
@@ -322,62 +320,6 @@ spec:
             requests:
               cpu: 100m
               memory: 256Mi
-            limits:
-              cpu: 1
-              memory: 1Gi
-        - name: flaresolverr
-          image: ghcr.io/flaresolverr/flaresolverr:v3.5.2@sha256:c80ae007ce2ccdcd217a12426e4f039ef763ff90738c808d38810c3e59323767
-          imagePullPolicy: IfNotPresent
-          env:
-            - name: LOG_LEVEL
-              value: info
-            - name: LOG_HTML
-              value: "false"
-            - name: CAPTCHA_SOLVER
-              value: none
-            - name: TZ
-              value: America/New_York
-          ports:
-            - name: flare-http
-              containerPort: 8191
-              protocol: TCP
-          volumeMounts:
-            - name: flaresolverr-config
-              mountPath: /config
-          startupProbe:
-            httpGet:
-              path: /health
-              port: flare-http
-            failureThreshold: 36
-            periodSeconds: 10
-            timeoutSeconds: 5
-          readinessProbe:
-            httpGet:
-              path: /health
-              port: flare-http
-            failureThreshold: 3
-            periodSeconds: 10
-            timeoutSeconds: 5
-          livenessProbe:
-            httpGet:
-              path: /health
-              port: flare-http
-            failureThreshold: 3
-            periodSeconds: 30
-            timeoutSeconds: 5
-          securityContext:
-            privileged: false
-            allowPrivilegeEscalation: false
-            runAsUser: 1000
-            runAsGroup: 1000
-            runAsNonRoot: true
-            capabilities:
-              drop:
-                - ALL
-          resources:
-            requests:
-              cpu: 100m
-              memory: 512Mi
             limits:
               cpu: 1
               memory: 1Gi

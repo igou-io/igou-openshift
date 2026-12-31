@@ -6,7 +6,7 @@ in `clusters/ocp/values.yaml`.
 ## Current production topology
 
 The Deployment runs one Pod with Gluetun as a restartable native init sidecar
-and four application containers. All five share one network namespace:
+and three application containers. All four share one network namespace:
 
 ```text
 Deployment/qbittorrent (replicas: 1)
@@ -17,11 +17,13 @@ Deployment/qbittorrent (replicas: 1)
 │   └── /data    -> PVC/qbittorrent-data -> NFS /mnt/cold/media/data
 ├── seeding-stop-watcher
 │   └── /state   -> PVC/qbittorrent-config (notification cursor)
-├── prowlarr
-│   └── /config  -> PVC/prowlarr-config
-└── flaresolverr
-    └── /config  -> EmptyDir
+└── prowlarr
+    └── /config  -> PVC/prowlarr-config
 ```
+
+FlareSolverr was removed on 2026-12-31: no Prowlarr indexer used it and its
+Chromium had known-exploited flaws. The sections below that mention it are
+historical.
 
 The Pod uses supplemental GID `3006` for the production media export.
 Trusted-LAN HTTPRoutes expose `torrent.lan.igou.systems` and
@@ -492,13 +494,12 @@ oc get pod "$POD" -n qbittorrent -o json \
 ```
 
 Only the Gluetun container should have the Mullvad Secret references,
-`NET_ADMIN`, and `NET_BIND_SERVICE`. qBittorrent, Prowlarr, and FlareSolverr
-must remain non-root with all capabilities dropped. No FlareSolverr Service is
-created.
+`NET_ADMIN`, and `NET_BIND_SERVICE`. qBittorrent and Prowlarr must remain
+non-root with all capabilities dropped.
 
 After rollout, confirm that Gluetun reports both its private resolver and local
 encrypted resolver with no `keeping the default container nameservers` warning,
-all three application containers receive a Mullvad-positive response, and the
+both application containers receive a Mullvad-positive response, and the
 Radarr/Sonarr Kubernetes service names still resolve. Inspect Gluetun's OUTPUT
 chain and confirm that its only public `eth0` allow is UDP `51820` to the
 selected WireGuard server. Repeat the classified fail-closed restart test
