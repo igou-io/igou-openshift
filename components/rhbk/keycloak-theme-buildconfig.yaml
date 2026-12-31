@@ -13,7 +13,7 @@ spec:
     type: Dockerfile
     # Retain the realm's existing loginTheme ID; object names use keycloak-theme.
     dockerfile: |
-      FROM registry.redhat.io/rhbk/keycloak-rhel9@sha256:b55a3fdf5c836cca9d6b754dd27adbd8de28a27ca46e7d205ceb6c0d7ae35ab9
+      FROM registry.redhat.io/rhbk/keycloak-rhel9@sha256:1ff231dc3453ad28c23d3a778f8dff71f3597e728860b277d777e1d1fc08e7a9
       LABEL org.igou.theme-sha256="254537a490d858828632ef7f4259e417b8e0f0a1097da3a174980a36b46543ec"
       COPY --chown=1000:0 theme/theme.properties /opt/keycloak/themes/saturn/login/theme.properties
       COPY --chown=1000:0 theme/theme.css /opt/keycloak/themes/saturn/login/resources/css/theme.css
@@ -33,7 +33,7 @@ spec:
   output:
     to:
       kind: DockerImage
-      name: quay.apps.ocp.igou.systems/igou-io/keycloak-theme:26.6.7
+      name: quay.apps.ocp.igou.systems/igou-io/keycloak-theme:26.6.10
     pushSecret:
       name: keycloak-theme-quay
   resources:
