@@ -9,12 +9,15 @@ import hashlib
 import json
 import os
 from pathlib import Path
+import time
 import uuid
 
 
 HOME = Path(os.environ.get("HERMES_HOME", "/opt/data"))
-OUTPUT = HOME / "cache/documents"
+OUTPUT = HOME / "dashboard-files"
 MAX_AGE = 45 * 60
+# Weekly trends need a snapshot about seven days old; reports are kept forever.
+EVIDENCE_RETENTION = 14 * 24 * 60 * 60
 
 
 def verified_snapshot(directory, max_age=MAX_AGE):
@@ -34,6 +37,14 @@ def verified_snapshot(directory, max_age=MAX_AGE):
         return None
 
 
+def prune_evidence():
+    """Drop old raw evidence only; its summary, checksums and reports stay."""
+    cutoff = time.time() - EVIDENCE_RETENTION
+    for path in OUTPUT.glob("*/evidence.json"):
+        if path.stat().st_mtime < cutoff:
+            path.unlink()
+
+
 def snapshot():
     """Serialize collectors, reuse verified fresh evidence, and never background."""
     state = HOME / "secops"
@@ -45,6 +56,7 @@ def snapshot():
             # An empty ACS collection is never reused, so a retry collects again.
             if (summary := verified_snapshot(directory.parent)) and acs_reached(summary):
                 return directory.parent, summary
+        prune_evidence()
         from tools.terminal_tool import terminal_tool, _atexit_cleanup
         task_id = "secops-collection-" + uuid.uuid4().hex[:12]
         try:
