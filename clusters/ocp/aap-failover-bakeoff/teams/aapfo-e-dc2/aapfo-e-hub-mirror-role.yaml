@@ -1,0 +1,19 @@
+---
+# Team E hub mirror (L16): reads the local platform's idle state to decide whether this
+# site is the standby, in site dc2. Nothing else.
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  name: aapfo-e-hub-mirror
+  namespace: aapfo-e-dc2
+  labels:
+    aapfo.igou.systems/programme: bakeoff
+    aapfo.igou.systems/team: e
+rules:
+  - apiGroups:
+      - aap.ansible.com
+    resources:
+      - ansibleautomationplatforms
+    verbs:
+      - get
+      - list
