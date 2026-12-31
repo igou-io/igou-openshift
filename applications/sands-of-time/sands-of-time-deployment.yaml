@@ -13,9 +13,6 @@ spec:
   template:
     metadata: {}
     spec:
-      # GHCR package is private; secret is created out-of-band (see README.md).
-      imagePullSecrets:
-        - name: ghcr-pull
       # No runAsUser/fsGroup: restricted-v2 assigns them from the namespace
       # range. The app only writes to /data (PVC, fsGroup-owned by the SCC).
       securityContext:

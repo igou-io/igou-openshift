@@ -18,17 +18,14 @@ spec:
   template:
     spec:
       restartPolicy: OnFailure
-      imagePullSecrets:
-        - name: ghcr-pull
       securityContext:
         runAsNonRoot: true
         seccompProfile:
           type: RuntimeDefault
       containers:
         - name: bootstrap
-          # Digest-only (no latest tag) for the RHACS Latest-tag policy (#559)
-          # renovate: datasource=docker depName=ghcr.io/david-igou/sands-of-time
-          image: ghcr.io/david-igou/sands-of-time@sha256:1d59381495432e6978b2e8fd0ed2c00b12086a000970a9e6c68a8f0d62f296b4
+          image: quay.apps.ocp.igou.systems/igou-io/sands-of-time:dev
+          imagePullPolicy: Always # mutable tag, same image as the Deployment
           command:
             - sh
             - -c
