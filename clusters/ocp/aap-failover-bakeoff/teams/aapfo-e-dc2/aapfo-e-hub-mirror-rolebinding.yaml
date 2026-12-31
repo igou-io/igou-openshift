@@ -1,10 +1,10 @@
 ---
-# Team E guard (requests H4): binds the Role aapfo-e-guard to the guard's ServiceAccount
-# in site dc2. The ServiceAccount is created by team E's prepare.
+# Team E hub mirror: binds Role aapfo-e-hub-mirror to the mirror's ServiceAccount in site
+# dc2. The ServiceAccount is created by team E's prepare.
 apiVersion: rbac.authorization.k8s.io/v1
 kind: RoleBinding
 metadata:
-  name: aapfo-e-guard
+  name: aapfo-e-hub-mirror
   namespace: aapfo-e-dc2
   labels:
     aapfo.igou.systems/programme: bakeoff
@@ -12,8 +12,8 @@ metadata:
 roleRef:
   apiGroup: rbac.authorization.k8s.io
   kind: Role
-  name: aapfo-e-guard
+  name: aapfo-e-hub-mirror
 subjects:
   - kind: ServiceAccount
-    name: aapfo-e-guard
+    name: aapfo-e-hub-mirror
     namespace: aapfo-e-dc2

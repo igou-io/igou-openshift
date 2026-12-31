@@ -11,8 +11,8 @@ resources:
   - aapfo-a-automation-jobs-validatingadmissionpolicy.yaml
   - aapfo-a-automation-jobs-validatingadmissionpolicybinding.yaml
   - aapfo-e-dc1/aapfo-runner-e-objectstore-rolebinding.yaml
-  - aapfo-e-dc1/aapfo-e-guard-role.yaml
-  - aapfo-e-dc1/aapfo-e-guard-rolebinding.yaml
+  - aapfo-e-dc1/aapfo-e-hub-mirror-role.yaml
+  - aapfo-e-dc1/aapfo-e-hub-mirror-rolebinding.yaml
   - aapfo-e-dc2/aapfo-runner-e-objectstore-rolebinding.yaml
-  - aapfo-e-dc2/aapfo-e-guard-role.yaml
-  - aapfo-e-dc2/aapfo-e-guard-rolebinding.yaml
+  - aapfo-e-dc2/aapfo-e-hub-mirror-role.yaml
+  - aapfo-e-dc2/aapfo-e-hub-mirror-rolebinding.yaml
