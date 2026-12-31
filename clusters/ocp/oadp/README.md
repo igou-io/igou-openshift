@@ -41,7 +41,7 @@ see `https://github.com/igou-io/igou-docs/blob/main/storage/OADP%20Velero%20Back
 
 | Schedule | When | Namespaces | TTL |
 |---|---|---|---|
-| `daily-apps` | 08:00 (04:00 ET) | forgejo, grafana, hermes-sre, hermes-assistant, hermes-developer, sands-of-time, gotify, searxng, jellyfin, metube, calibre-web, shelfmark | 30d |
+| `daily-apps` | 08:00 (04:00 ET) | forgejo, grafana, hermes-sre, hermes-assistant, hermes-developer, sands-of-time, gotify, searxng, jellyfin, metube, calibre-web, calibre-web-automated, shelfmark | 30d |
 | `daily-platform` | 08:30 | ansible-automation-platform (Fernet key!), stackrox | 30d |
 | `weekly-heavy` | Sat 06:00 | comfyui | 90d |
 | `monthly-windows-goldens` | 1st of each month, 05:00 | openshift-virtualization-os-images (Windows goldens only) | 65d |
@@ -74,11 +74,12 @@ Velero/Kopia retention.
 `jellyfin-media` (1Ti static NFS PV), `metube-downloads` (8Ti static NFS
 staging), and `comfyui-models` (200Gi of re-downloadable weights) carry
 `velero.io/exclude-from-backup: "true"`.
-The static NFS `books` export is intentionally included once through the
-running Shelfmark pod's `backup.velero.io/backup-volumes` annotation. The
-scaled-to-zero Calibre-Web Deployment mounts the same export but carries no
-annotation. Both applications' dynamic config PVCs use CSI snapshot data
-movement.
+The static NFS `books` export is included through the
+`backup.velero.io/backup-volumes` annotation on the Shelfmark and Calibre-Web
+Automated pods, so the Calibre database and its book files restore from one
+backup. The scaled-to-zero Calibre-Web Deployment mounts the same export but
+carries no annotation. The dynamic config PVCs of all three applications use CSI
+snapshot data movement.
 To add a namespace, extend the right Schedule; if its PVCs use a driver not
 covered by the five existing `*-velero` VolumeSnapshotClasses, add one for
 that driver (exactly one Velero-labeled class per driver may exist).

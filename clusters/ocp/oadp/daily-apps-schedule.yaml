@@ -28,6 +28,7 @@ spec:
       - jellyfin
       - metube
       - calibre-web
+      - calibre-web-automated
       - shelfmark
     snapshotMoveData: true
     ttl: 720h0m0s
