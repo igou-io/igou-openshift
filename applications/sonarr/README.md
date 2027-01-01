@@ -32,7 +32,12 @@ validation.
 ## Historical image and source audit
 
 The current GitOps target is
-`ghcr.io/home-operations/sonarr:4.0.20@sha256:1f19eb5e0f421418c1a956bbe01310a0141423afe28bd9a4b1dcb8629ff2bce2`.
+`ghcr.io/linuxserver/sonarr:4.0.20@sha256:d6bac2bcea29983e4588289bfcea8264639a7f2fce5d2a71af2c4283c15e9293`.
+
+The LinuxServer image follows stable Sonarr 4 and is rebuilt with current Alpine
+packages. The home-operations image used before moved on to Sonarr 5
+pre-releases and left its last 4.x build unpatched. The Deployment starts Sonarr
+directly because the image's s6 init expects root.
 
 The first OpenShift boot is pinned to the exact source image reference:
 
