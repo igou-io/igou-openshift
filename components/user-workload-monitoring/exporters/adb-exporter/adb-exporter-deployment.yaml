@@ -9,11 +9,11 @@
 # every adb command through one mutex and the Shield drops concurrent adb
 # sessions, so there must NEVER be two pods talking to the device at once.
 #
-# adb authorization: ADB_VENDOR_KEYS points at the ESO-rendered keypair
-# mounted read-only at /etc/adb-exporter, so `adb connect` presents an
-# already-authorized key and no on-device prompt appears. HOME is left at the
-# image default (/home/adb-exporter, group-0 writable) so the adb server can
-# create its own scratch under ~/.android at runtime.
+# adb authorization: the ESO-rendered keypair is copied to ~/.android before
+# the exporter starts. It must be adb's own user key, not ADB_VENDOR_KEYS: the
+# on-device prompt always offers the user key, and without this copy that is a
+# throwaway generated on every start, so "Always allow" never lasted.
+# ~/.android itself stays writable for the adb server's scratch files.
 apiVersion: apps/v1
 kind: Deployment
 metadata:
@@ -45,17 +45,17 @@ spec:
           # v0.1.0 (v0.1.0 is the source git tag, NOT an image tag). Renovate
           # auto-merges igou images, so this tracks forward automatically.
           image: ghcr.io/igou-io/adb-exporter:2026.12.23@sha256:13fe3b5fb2fe8eefd3747271c69fd83140fc2e3b36ace8ed3f3a7e7f7383f16c
-          args:
-            - -adb.address=10.10.35.20:5555
+          command:
+            - /bin/sh
+            - -ec
+            - |
+              install -d -m 0700 "$HOME/.android"
+              install -m 0600 /etc/adb-exporter/adbkey /etc/adb-exporter/adbkey.pub "$HOME/.android/"
+              exec /usr/local/bin/adb-exporter -adb.address=10.10.35.20:5555
           ports:
             - name: metrics
               containerPort: 9836
               protocol: TCP
-          env:
-            # Present the already-authorized key from the mounted Secret so
-            # `adb connect` never prompts on the device.
-            - name: ADB_VENDOR_KEYS
-              value: /etc/adb-exporter/adbkey
           volumeMounts:
             - name: adbkey
               mountPath: /etc/adb-exporter
