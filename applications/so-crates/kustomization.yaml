@@ -47,6 +47,8 @@ helmCharts:
               env:
                 DATA_DIR: /data
                 BIND_ADDRESS: 0.0.0.0
+                # 5.x answers 403 to host names it does not know.
+                ALLOWED_HOSTS: so-crates.apps.ocp.igou.systems
                 PORT: '8000'
               ports:
                 - name: http
