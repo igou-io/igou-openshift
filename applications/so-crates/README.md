@@ -13,7 +13,7 @@ The deployed URL is:
 
 The app-template release creates one Deployment and one Service:
 
-- `so-crates` runs the upstream v4.1.0 analysis image and listens on port 8000.
+- `so-crates` runs the upstream v5.5.0 analysis image and listens on port 8000.
   PCAP processing invokes Suricata and then the bundled file, YARA, and Sigma
   analysis pipeline. The initial resource request is 500m CPU, 1Gi memory, and
   2Gi ephemeral storage; limits are 4 CPU, 8Gi memory, and 20Gi ephemeral
@@ -100,9 +100,9 @@ available.
 
 ## Image updates
 
-The SO-CRATES image is pinned to the published upstream `4.1.0` GHCR tag and
+The SO-CRATES image is pinned to the published upstream `5.5.0` GHCR tag and
 the verified digest
-`sha256:a6d6c63c0dd00d7de1a50658b0c71e59f9af2bf4ab4d77460d2d955b0863f2b5`.
+`sha256:355234f899f129f6bfe7ef45f282957d93cf469cd95f100f065b54bd1fa45ab3`.
 The `tag@sha256:digest` form is retained so Renovate can identify and update
 the dependency. Upgrade by selecting the intended upstream release, resolving
 its GHCR digest, and updating both the published tag and digest together.
