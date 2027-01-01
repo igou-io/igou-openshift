@@ -44,7 +44,7 @@ spec:
           # Immutable date tag from the igou-containers build of source tag
           # v0.1.0 (v0.1.0 is the source git tag, NOT an image tag). Renovate
           # auto-merges igou images, so this tracks forward automatically.
-          image: ghcr.io/igou-io/adb-exporter:2026.07.12@sha256:532073ecdc3f71ebeb74f9de713b7b991fcab078201002c60e2f2bcb8457514f
+          image: ghcr.io/igou-io/adb-exporter:2026.12.23@sha256:13fe3b5fb2fe8eefd3747271c69fd83140fc2e3b36ace8ed3f3a7e7f7383f16c
           args:
             - -adb.address=10.10.35.20:5555
           ports:
