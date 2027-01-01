@@ -46,7 +46,7 @@ helmCharts:
             app:
               image:
                 repository: ghcr.io/igou-io/rust-server
-                tag: 8131abdf8c200f6d1eb3fe3fdd8ce1bde2d65f51@sha256:c218a484ef5457bb8c98ed3fa692fc47b2224f7b64ab181f15c4c577360b2c1e
+                tag: 85e24f9afc0634dd62dded1bf6b23a7fb3be43c5@sha256:84eb125903aef3545e9f6d5d25b6b28509b969a8e253fe14e66bc8bdf4de48bb
               env:
                 RCON_PASSWORD_FILE: /run/rcon/rcon-password
                 SERVER_CONFIG: /etc/rust/server.cfg
