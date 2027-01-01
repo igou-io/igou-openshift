@@ -222,7 +222,7 @@ The current GitOps target uses these application releases:
 
 | Container | Tag | Digest |
 | --- | --- | --- |
-| qBittorrent | `5.2.3` | `sha256:4fcf15b7f265c2c8d7bc2a7e13240a07e0593c326f3cf3b5b9bb69eec5b79299` |
+| qBittorrent | `5.3.2` | `sha256:521b3d7d413eef94113ae9fde15c7589fc83480754a279d2da87d45b4d8b53f3` |
 | Prowlarr | `2.6.5` | `sha256:6152751c3ea2e7751564f5952173d5e83eed0e09f3fabd2cb6bdb58690c39e2f` |
 
 The following table records the historical first migrated OpenShift boot. The
