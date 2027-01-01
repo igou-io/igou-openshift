@@ -50,7 +50,7 @@ helmCharts:
             app:
               image:
                 repository: ghcr.io/alexta69/metube
-                tag: 2026.09.20@sha256:36ebbfdcdfe6ee286e2b231d91c78759bb629cd283c6f75b75e1657fda2134f4
+                tag: 2026.12.25@sha256:15d846d0d1f1aefc49f8b8e1f975023bd5701a1c9d3e2c45c6005f26196232df
                 pullPolicy: IfNotPresent
               env:
                 PUID: "1000"
