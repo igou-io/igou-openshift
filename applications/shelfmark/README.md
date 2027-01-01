@@ -7,8 +7,12 @@ The deployment uses the upstream full image, which includes Chromium for its
 browser-based sources:
 
 ```text
-ghcr.io/calibrain/shelfmark:v1.3.15@sha256:9602290324993c801b319d3166b202b96bd9039af2416f0916dae03a5bdca815
+ghcr.io/calibrain/shelfmark:v1.9.2@sha256:c6f900b9170754a5c50abca3ef33c0ba5cf08378640ac7daa6e9bc66719b3f91
 ```
+
+Anna's Archive is off by default since v1.9.2; while it is off, direct download
+searches only OceanofPDF. Set `AA_ENABLED=true` to use it again. Prowlarr search
+is not affected.
 
 ## Storage
 
