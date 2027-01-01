@@ -13,3 +13,14 @@ spec:
   name: automation-orchestrator-operator
   source: redhat-operators
   sourceNamespace: openshift-marketplace
+  config:
+    # The CSV's 256Mi limit is too small for an AllNamespaces cache on this
+    # cluster: the manager sat at 98% of it, re-read its evicted pages at
+    # ~100 MB/s and up, lost its leader lease and crash-looped (2027-01-01).
+    resources:
+      requests:
+        cpu: 10m
+        memory: 256Mi
+      limits:
+        cpu: 500m
+        memory: 1Gi
