@@ -92,7 +92,7 @@ helmCharts:
                 - dist/src/index.js
               image: &firecrawlImage
                 repository: ghcr.io/firecrawl/firecrawl
-                tag: "2.11.800@sha256:fbadfc5e2b48f4418153f4f81cb2de325ac01b97c0700fe63bfa22c7340f99ad"
+                tag: "2.11.1003@sha256:7230a10f67b89ddd6455c2495b152c82eb77d19d9133a315379f77996a2018b6"
                 pullPolicy: IfNotPresent
               envFrom: &firecrawlEnvFrom
                 - configMapRef:
