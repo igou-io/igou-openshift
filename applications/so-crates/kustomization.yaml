@@ -40,9 +40,9 @@ helmCharts:
             app:
               image:
                 repository: ghcr.io/dougburks/so-crates
-                # GHCR publishes this release as the numeric 4.1.0 tag; the
-                # digest is the real v4.1.0 manifest pin.
-                tag: 4.1.0@sha256:a6d6c63c0dd00d7de1a50658b0c71e59f9af2bf4ab4d77460d2d955b0863f2b5
+                # GHCR publishes this release as the numeric 5.5.0 tag; the
+                # digest is the real v5.5.0 manifest pin.
+                tag: 5.5.0@sha256:355234f899f129f6bfe7ef45f282957d93cf469cd95f100f065b54bd1fa45ab3
                 pullPolicy: IfNotPresent
               env:
                 DATA_DIR: /data
