@@ -21,8 +21,12 @@ spec:
     pods: '200'
     # Peak 7 (aap-scale-large).
     count/jobs.batch: '100'
-    # Peak 58 (aap-scale-medium), 52 in aapfo-f-dc2.
-    secrets: '300'
+    # Peak 63 real ones (aapfo-c-dc1). The count runs ahead of them: beside a
+    # fenced database CloudNativePG 1.31 tries about once a second to create a
+    # pull Secret that exists, and each refused try counts until the quota is
+    # recounted, every five minutes. At 300 that blocked every new Secret of a
+    # site for a part of each five minutes (seen 2027-01-01).
+    secrets: '1000'
     # Peak 66 (aapfo-conductor), 22 in a site.
     configmaps: '300'
     # Peak 11 (aap-scale-fifty), 10 in aapfo-f-dc2.
