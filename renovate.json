@@ -11,6 +11,8 @@
     ":pinDevDependencies",
     "abandonments:recommended"
   ],
+  "prHourlyLimit": 0,
+  "prConcurrentLimit": 30,
   "helm-values": {
     "managerFilePatterns": ["/\\.yaml(?:\\.j2)?$/"]
   },
@@ -37,8 +39,8 @@
       "enabled": false
     },
     {
-      "description": "Docker major updates require manual merge",
-      "matchDatasources": ["docker"],
+      "description": "Docker and Helm major updates require manual merge",
+      "matchDatasources": ["docker", "helm"],
       "matchUpdateTypes": ["major"],
       "automerge": false
     },
@@ -60,6 +62,12 @@
       "matchManagers": ["helm-values"],
       "matchFileNames": ["applications/forgejo/kustomization.yaml"],
       "enabled": false
+    },
+    {
+      "description": "Stay on the Forgejo 15 series. The shared separateMajorMinor=false otherwise offers only the newest major and hides 15.0.x security fixes; raise this by hand for a planned major upgrade.",
+      "matchDatasources": ["docker"],
+      "matchPackageNames": ["code.forgejo.org/forgejo/forgejo"],
+      "allowedVersions": "/^15\\./"
     },
     {
       "description": "The inactive Omnigent Slack Deployment is a Kubernetes manifest; the kubernetes manager owns its image digest",
