@@ -193,7 +193,9 @@ Renovate is configured in `renovate.json` and extends the shared base config fro
 Repo-specific behavior:
 - Helm values and Kubernetes managers scan `*.yaml` and `*.yaml.j2` files.
 - `/charts/ocp-base-config/` is ignored by Renovate.
-- Docker major updates require manual merge by default.
+- Docker and Helm major updates require manual merge by default.
+- `prHourlyLimit: 0` and `prConcurrentLimit: 30` let the Sunday window clear its queue. Renovate's default of two PRs per hour went to digest updates and left version updates waiting.
+- Forgejo is held on 15.x with `allowedVersions`, so that 15.0.x fixes are offered instead of the next major.
 - Docker images whose package name matches `/igou/` are allowed to automerge, including majors.
 - OCI Helm charts managed by Kustomize do not get Docker digest pinning (`matchDepTypes: HelmChart`, `pinDigests: false`).
 - The `llmkube` controller image is not overridden in `applications/llmkube`: the chart defaults it to its own `appVersion`, so Renovate's chart bump moves chart and controller in lockstep. Do not reintroduce a controller tag/digest pin; one drifted to 0.8.8 under chart 0.9.29 and silently ignored newer CRD fields.
