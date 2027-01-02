@@ -26,6 +26,11 @@ helmCharts:
     namespace: hermes-operator
     includeCRDs: true
     valuesInline:
+      # Our own build of v0.1.20 with patched Go modules; the upstream images
+      # are gone. Source and update notes: igou-containers/apps/hermes-operator.
+      image:
+        repository: ghcr.io/igou-io/hermes-operator
+        tag: 2027.01.01@sha256:c03eda2bf7c2fea4f0f60b04550e00125bb025bba7bfc5620cdc2d3f725d73fa
       # Chart defaults (limits 256Mi/500m) leave the manager OOM-adjacent under
       # API watch churn: observed major-page-fault thrash at ~1.5 GB/s on the
       # node's nvme0n1 (incident 2026-09-29, NodeMemoryMajorPagesFaults).
