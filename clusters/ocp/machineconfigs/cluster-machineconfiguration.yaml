@@ -48,3 +48,12 @@ spec:
           - type: Restart
             restart:
               serviceName: truenas-nvme-readahead.timer
+      - name: system-disk-fstrim.service
+        actions:
+          - type: DaemonReload
+      - name: system-disk-fstrim.timer
+        actions:
+          - type: DaemonReload
+          - type: Restart
+            restart:
+              serviceName: system-disk-fstrim.timer

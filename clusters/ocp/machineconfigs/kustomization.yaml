@@ -4,7 +4,9 @@ resources:
   - cluster-machineconfiguration.yaml
   - 98-casval-data-partition-machineconfig.yaml
   - 99-master-truenas-nvme-readahead-machineconfig.yaml
+  - 99-master-system-disk-fstrim-machineconfig.yaml
   - 99-worker-truenas-nvme-readahead-machineconfig.yaml
+  - 99-worker-system-disk-fstrim-machineconfig.yaml
   - casval-machineconfigpool.yaml
   - 99-master-load-nvme-tcp-machineconfig.yaml
   - 99-master-crio-nofile-machineconfig.yaml

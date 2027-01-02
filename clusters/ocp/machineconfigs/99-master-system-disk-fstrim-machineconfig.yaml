@@ -1,0 +1,33 @@
+---
+# RHCOS ships fstrim.timer disabled. The stock fstrim.service would also trim
+# every CSI volume, because RHCOS has no /etc/fstab, so trim only /var.
+apiVersion: machineconfiguration.openshift.io/v1
+kind: MachineConfig
+metadata:
+  name: 99-master-system-disk-fstrim
+  labels:
+    machineconfiguration.openshift.io/role: master
+spec:
+  config:
+    ignition:
+      version: 3.4.0
+    systemd:
+      units:
+        - name: system-disk-fstrim.service
+          contents: |
+            [Unit]
+            Description=Discard unused blocks on the local system disk
+            [Service]
+            Type=oneshot
+            ExecStart=/usr/sbin/fstrim --verbose /var
+        - name: system-disk-fstrim.timer
+          enabled: true
+          contents: |
+            [Unit]
+            Description=Trim the local system disk weekly
+            [Timer]
+            OnCalendar=weekly
+            RandomizedDelaySec=6h
+            Persistent=true
+            [Install]
+            WantedBy=timers.target
