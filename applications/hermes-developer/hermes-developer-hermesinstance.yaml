@@ -1,5 +1,5 @@
 ---
-# Production Hermes on the kubernetes terminal backend (fork build ca59ba7ede,
+# Production Hermes on the kubernetes terminal backend (fork build 5513465e47,
 # david-igou/hermes-agent feat/kubernetes-terminal-backend). Replaced the
 # hermes VM (applications/hermes-agent, retired 2026-08-24) at the
 # 2026-08-14 cutover.
@@ -23,11 +23,11 @@ metadata:
     argocd.argoproj.io/sync-wave: '10'
 spec:
   image:
-    # Built by igou-containers from fork commit ca59ba7ede.
+    # Built by igou-containers from fork commit 5513465e47.
     # Keep the agent and all image-based helpers on the same factory digest.
     repository: ghcr.io/igou-io/hermes-agent-k8s
-    tag: 651d893ab963ac231857a7908e734159c2d2576f
-    digest: sha256:9ceb210b3758ed2cfd5b9e7a0555ade165f14cd85e904fa55e22599403f7e6d2
+    tag: a193c1df1a21992ec6c3880c872f582f47d8b7d9
+    digest: sha256:13a0e6a166b0fc0a205c7c1c93c66066d15784f44771377795cff1efb73c8275
     pullPolicy: IfNotPresent
   probes:
     # Allow UID remapping and data initialization before liveness starts.
@@ -169,7 +169,7 @@ spec:
   # hermes-dashboard.service used; scrypt BasicAuth comes from hermes-env.
   sidecars:
     - name: dashboard
-      image: ghcr.io/igou-io/hermes-agent-k8s@sha256:3bfe2f25e2123d8ac2e6cf12300b34a2cf8c27e21ef2b451c03f71cd6eb1df8f
+      image: ghcr.io/igou-io/hermes-agent-k8s@sha256:13a0e6a166b0fc0a205c7c1c93c66066d15784f44771377795cff1efb73c8275
       imagePullPolicy: IfNotPresent
       args:
         - dashboard
@@ -460,7 +460,7 @@ spec:
               - name: workspace
                 # :latest is digest-pinned (Renovate moves it); carries the
                 # coding-agent CLIs and ghapp >= 0.3.0 (GHAPP_BROKER_URL client).
-                image: ghcr.io/igou-io/igou-devenv:latest@sha256:bf0b991918e1c56fcf30ab2f7fa6fc93ab0b5a8956e076ced9414e219f00aa9f
+                image: ghcr.io/igou-io/igou-devenv:latest@sha256:488073712ada4894ba35765e47a6771617c658328d9d487f36adafe77faa145c
                 command:
                   - sleep
                   - infinity
