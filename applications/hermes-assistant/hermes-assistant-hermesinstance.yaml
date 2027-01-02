@@ -469,7 +469,7 @@ spec:
               - name: workspace
                 # :latest is digest-pinned (Renovate moves it); carries the
                 # coding-agent CLIs and ghapp >= 0.3.0 (GHAPP_BROKER_URL client).
-                image: ghcr.io/igou-io/igou-devenv:latest@sha256:488073712ada4894ba35765e47a6771617c658328d9d487f36adafe77faa145c
+                image: ghcr.io/igou-io/igou-devenv:latest@sha256:bf0b991918e1c56fcf30ab2f7fa6fc93ab0b5a8956e076ced9414e219f00aa9f
                 command:
                   - sleep
                   - infinity

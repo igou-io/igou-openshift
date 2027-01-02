@@ -35,7 +35,7 @@ spec:
         - name: auth-login
           # Keep this pin aligned with terminal.kubernetes.spec in the
           # HermesInstance; this is the image that carries the coding CLIs.
-          image: ghcr.io/igou-io/igou-devenv:latest@sha256:488073712ada4894ba35765e47a6771617c658328d9d487f36adafe77faa145c
+          image: ghcr.io/igou-io/igou-devenv:latest@sha256:bf0b991918e1c56fcf30ab2f7fa6fc93ab0b5a8956e076ced9414e219f00aa9f
           command:
             - sleep
             - infinity
